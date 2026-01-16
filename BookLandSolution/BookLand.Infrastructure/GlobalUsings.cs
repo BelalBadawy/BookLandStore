@@ -1,0 +1,15 @@
+global using BookLand.Domain.Entities;
+global using BookLand.Domain.Interfaces;
+global using BookLand.Infrastructure.Persistence.Contexts;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.Configuration;
+global using System.ComponentModel.DataAnnotations;
+global using System.Data;
+global using System.Linq.Expressions;
+global using System.Reflection;
+global using BookLand.Application.Interfaces.Common;
+global using BookLand.Application.Enums;

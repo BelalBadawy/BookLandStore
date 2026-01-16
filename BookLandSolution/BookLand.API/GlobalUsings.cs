@@ -1,0 +1,15 @@
+﻿//global using eStoreCA.API.Infrastructure;
+global using Mapster;
+global using Mediator;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.Extensions.DependencyInjection;
+global using System.Data;
+global using System.Reflection;
+global using System.Text.Json;
+global using BookLand.Infrastructure.Identity.Attributes;
+global using BookLand.Infrastructure.Identity.Constants;
+global using Asp.Versioning;
+global using System.Net;
+global using BookLand.Application.Dtos.Wrappers;
+global using BookLand.Application.Dtos.Pagination;

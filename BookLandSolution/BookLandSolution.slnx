@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BookLand.API/BookLand.API.csproj" Id="f3a0d2da-85e7-41eb-963f-65b949377ea7" />
+  <Project Path="BookLand.Application/BookLand.Application.csproj" Id="97047677-5e87-44cb-bebb-6b50e617cb4a" />
+  <Project Path="BookLand.BlazorApp/BookLand.BlazorApp.csproj" Id="2027c287-a23f-45b9-a421-cac617bd7c09" />
+  <Project Path="BookLand.Domain/BookLand.Domain.csproj" Id="5753df87-e29a-4255-b011-5d5cbc81a076" />
+  <Project Path="BookLand.Infrastructure/BookLand.Infrastructure.csproj" Id="1042648d-9281-4e68-885f-2adcdb401fbc" />
+</Solution>
