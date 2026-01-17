@@ -83,6 +83,11 @@ Use these checklists for every new feature. Replace `[FeatureName]` with the act
   - File: `BookLand.Application/Features/[FeatureName]s/Queries/Get[FeatureName]ById/Get[FeatureName]ByIdQuery.cs` (Record + Nested Handler)
 - [ ] **Get All / List**
   - File: `BookLand.Application/Features/[FeatureName]s/Queries/GetAll[FeatureName]s/GetAll[FeatureName]sQuery.cs` (Record + Nested Handler)
+- [ ] **Get Paged (With Filtering & Sorting)**
+  - File: `BookLand.Application/Features/[FeatureName]s/Queries/Get[FeatureName]sPaged/Get[FeatureName]sPagedQuery.cs` (Class + Nested Handler)
+  - Rule: Accept `PagedFilterRequest`.
+  - Rule: Return `IResponseWrapper<PagedResult<[FeatureName]Response>>`.
+  - Logic: Apply filters (`SearchTerm`, `IsActive`) -> Apply Sorting (switch expression) -> Paging (`Skip`/`Take`).
 
 ### Phase 5: API Layer
 
@@ -107,6 +112,7 @@ Use these checklists for every new feature. Replace `[FeatureName]` with the act
     - Fetch from DB (NoTracking) + Map to DTO.
 6.  **Expose API**:
     - Create `Endpoints` class + Map routes + Connect to MediatR.
+    - Include `GET /paged` endpoint using `[AsParameters]` for `PagedFilterRequest`.
 
 ---
 
@@ -116,4 +122,5 @@ Use these checklists for every new feature. Replace `[FeatureName]` with the act
 - [ ] Did you invalidate cache in Command Handlers?
 - [ ] Did you use `IValidateMe` marker interface on Commands?
 - [ ] Did you add the `RequireAuthorization` to endpoints?
+- [ ] Did you implement pagination using `PagedFilterRequest` and `PagedResult<T>`?
 - [ ] Did you name the folders exactly `Commands/Create`, `Queries/Get...`, etc.?

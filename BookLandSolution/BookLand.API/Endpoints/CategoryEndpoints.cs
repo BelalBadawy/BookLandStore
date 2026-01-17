@@ -5,6 +5,8 @@ using BookLand.Application.Features.Categories.Commands.Delete;
 using BookLand.Application.Features.Categories.Queries.GetAllCategories;
 using BookLand.Application.Features.Categories.Queries.GetCategoryById;
 using BookLand.Application.Features.Categories.Queries;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesPaged;
+using BookLand.Application.Dtos.Pagination;
 
 namespace BookLand.API.Endpoints;
 
@@ -21,6 +23,14 @@ public static class CategoryEndpoints
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
           .Produces<IResponseWrapper<List<CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
+
+        group.MapGet("/paged", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
+        {
+            var response = await sender.Send(new GetCategoriesPagedQuery { PagedFilterRequest = request });
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).AllowAnonymous()
+          .Produces<IResponseWrapper<PagedResult<CategoryResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
 
