@@ -1,9 +1,11 @@
+using BookLand.Domain.Interfaces;
+
 namespace BookLand.Domain.Entities
 {
     /// <summary>
     /// Represents a product category.
     /// </summary>
-    public class Category : BaseEntity<int>
+    public class Category : BaseEntity<int>, ISoftDelete
     {
         /// <summary>
         /// Display name of the category.
@@ -36,5 +38,9 @@ namespace BookLand.Domain.Entities
         /// Ordering index used when displaying categories.
         /// </summary>
         public int SortOrder { get; set; }
+
+        public bool SoftDeleted { get; set; }
+        public int? DeletedBy { get; set; }
+        public DateTime? DeletedAt { get; set; }
     }
 }
