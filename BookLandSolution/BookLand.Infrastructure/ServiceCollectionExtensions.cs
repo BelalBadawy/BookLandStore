@@ -1,4 +1,5 @@
-﻿using BookLand.Application.Dtos.Email;
+﻿using BookLand.Application.Dtos.Cache;
+using BookLand.Application.Dtos.Email;
 using BookLand.Application.Interfaces.Common;
 using BookLand.Application.Interfaces.Common.Common;
 using BookLand.Infrastructure.Identity;
@@ -30,6 +31,8 @@ namespace BookLand.Infrastructure
                 .AddPermissions()
                 .AddJwtAuthentication(configuration)
                 .Configure<EmailConfiguration>(configuration.GetSection("EmailConfiguration"))
+                .Configure<CacheConfiguration>(configuration.GetSection("CacheConfiguration"))
+                .AddMemoryCache()
                 .AddDistributedMemoryCache()
                 .AddScoped<IEmailService, MailSenderService>()
                 .AddScoped<IFileStorageService, LocalFileStorageService>()

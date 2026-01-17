@@ -23,7 +23,7 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
                    .HasMaxLength(50)
                    .HasColumnType("nvarchar(50)");
 
-            builder.Property(m => m.Link).IsRequired()
+            builder.Property(m => m.Link)
                 .HasMaxLength(300)
                 .HasColumnType("nvarchar(300)");
 

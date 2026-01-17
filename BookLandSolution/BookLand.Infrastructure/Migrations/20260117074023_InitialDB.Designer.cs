@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BookLand.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260116203535_InitialDB")]
+    [Migration("20260117074023_InitialDB")]
     partial class InitialDB
     {
         /// <inheritdoc />
@@ -37,7 +37,6 @@ namespace BookLand.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Link")
-                        .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 

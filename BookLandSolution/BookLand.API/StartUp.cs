@@ -18,7 +18,7 @@ namespace BookLand.API
                 .AddApiExplorer(options =>
                 {
                     options.GroupNameFormat = "'v'VVV";
-                    options.SubstituteApiVersionInUrl = true;
+                    options.SubstituteApiVersionInUrl = false;
                 });
 
             return services;

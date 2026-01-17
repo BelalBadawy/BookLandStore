@@ -10,6 +10,13 @@ namespace BookLand.Application.Features.Menus.Queries.GetAllMenus
 
         public async ValueTask<IResponseWrapper<List<MenuResponse>>> Handle(GetAllByTypeQuery request, CancellationToken ct)
         {
+            List<MenuResponse> cachedMenus = null;
+
+            if (_cacheService.TryGet<List<MenuResponse>>(MenuCacheKeys.ByType(request.Type), out cachedMenus))
+            {
+                return ResponseWrapper<List<MenuResponse>>.Success(data: cachedMenus);
+            }
+
             var menus = await _applicationDbContext.Menus
                     .Where(
                             m => request.Type == null ||
