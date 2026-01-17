@@ -29,9 +29,14 @@
         public int? ParentId { get; set; }
 
         /// <summary>
+        /// Parent menu navigation property.
+        /// </summary>
+        public virtual Menu? Parent { get; set; }
+
+        /// <summary>
         /// Ordering index used when displaying menus.
         /// </summary>
-        public int Order { get; set; }
+        public int SortOrder { get; set; }
 
         /// <summary>
         /// Indicates if the menu item is active and should be displayed.

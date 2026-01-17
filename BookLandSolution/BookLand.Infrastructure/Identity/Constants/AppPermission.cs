@@ -42,10 +42,10 @@ namespace BookLand.Infrastructure.Identity.Constants
             //new (AppService.Product, AppFeature.Products, AppAction.Update, "Update Products"),
             //new (AppService.Product, AppFeature.Products, AppAction.Delete, "Delete Products"),
 
-            //new (AppService.Product, AppFeature.Categories, AppAction.Create,  "Create Categories"),
-            //new (AppService.Product, AppFeature.Categories, AppAction.Read, "Read Categories"),
-            //new (AppService.Product, AppFeature.Categories, AppAction.Update, "Update Categories"),
-            //new (AppService.Product, AppFeature.Categories, AppAction.Delete, "Delete Categories"),
+            new (AppService.Product, AppFeature.Categories, AppAction.Create,  "Create Categories"),
+            new (AppService.Product, AppFeature.Categories, AppAction.Read, "Read Categories"),
+            new (AppService.Product, AppFeature.Categories, AppAction.Update, "Update Categories"),
+            new (AppService.Product, AppFeature.Categories, AppAction.Delete, "Delete Categories"),
 
         ];
 

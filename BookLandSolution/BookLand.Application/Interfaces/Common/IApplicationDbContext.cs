@@ -8,5 +8,6 @@
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
         DbSet<Menu> Menus { get; }
+        DbSet<Category> Categories { get; }
     }
 }

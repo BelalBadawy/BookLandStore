@@ -1,0 +1,40 @@
+namespace BookLand.Domain.Entities
+{
+    /// <summary>
+    /// Represents a product category.
+    /// </summary>
+    public class Category : BaseEntity<int>
+    {
+        /// <summary>
+        /// Display name of the category.
+        /// </summary>
+        [StringLength(100)]
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// URL-friendly slug.
+        /// </summary>
+        [StringLength(150)]
+        public string Slug { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Optional parent category id for hierarchy.
+        /// </summary>
+        public int? ParentId { get; set; }
+
+        /// <summary>
+        /// Parent category navigation property.
+        /// </summary>
+        public virtual Category? Parent { get; set; }
+
+        /// <summary>
+        /// Indicates if the category is active.
+        /// </summary>
+        public bool IsActive { get; set; } = true;
+
+        /// <summary>
+        /// Ordering index used when displaying categories.
+        /// </summary>
+        public int SortOrder { get; set; }
+    }
+}

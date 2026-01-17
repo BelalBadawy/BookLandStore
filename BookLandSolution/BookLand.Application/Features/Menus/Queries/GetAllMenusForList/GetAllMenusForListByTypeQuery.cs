@@ -29,6 +29,7 @@
             var menus = await _applicationDbContext.Menus
                 .AsNoTracking()
                 .Where(m => m.Type.ToUpper() == normalizedType)
+                .OrderBy(m => m.SortOrder)
                 .Select(m => new MenuLookupDto(m.Id, m.Title))
                 .ToListAsync(ct);
 

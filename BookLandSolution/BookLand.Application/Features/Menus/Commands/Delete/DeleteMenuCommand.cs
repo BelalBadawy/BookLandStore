@@ -24,6 +24,11 @@ namespace BookLand.Application.Features.Menus.Commands.Delete
                 return ResponseWrapper.Fail("Menu item not found.");
             }
 
+            if (await _applicationDbContext.Menus.AnyAsync(o => o.ParentId == request.menuId, ct))
+            {
+                return ResponseWrapper.Fail("Cannot delete menu item with children.");
+            }
+
             _applicationDbContext.Menus.Remove(menu);
             await _applicationDbContext.SaveChangesAsync(ct);
 
