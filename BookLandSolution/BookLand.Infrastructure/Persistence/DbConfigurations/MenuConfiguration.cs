@@ -32,7 +32,7 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
 
             builder.Property(m => m.ParentId);
 
-            builder.Property(m => m.Order)
+            builder.Property(m => m.SortOrder)
                 .IsRequired();
 
             builder.Property(m => m.IsActive)
@@ -40,7 +40,7 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
 
 
             // Optional self-relation if you need nested menus
-            builder.HasOne<Menu>()
+            builder.HasOne(m => m.Parent)
                 .WithMany()
                 .HasForeignKey(m => m.ParentId)
                 .OnDelete(DeleteBehavior.NoAction);

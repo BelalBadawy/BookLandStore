@@ -8,7 +8,7 @@ namespace BookLand.Application.Features.Menus.Commands.Update
         string? Link,
         string Type,
         int? ParentId,
-        int Order,
+        int SortOrder,
         bool IsActive
     ) : IRequest<IResponseWrapper>, IValidateMe;
 

@@ -1,0 +1,45 @@
+using BookLand.Application.Interfaces.Common;
+
+namespace BookLand.Application.Features.Categories.Commands.Create
+{
+    public record CreateCategoryCommand(
+        string Name,
+        string Slug,
+        int? ParentId,
+        bool IsActive,
+        int SortOrder
+    ) : IRequest<IResponseWrapper>, IValidateMe;
+
+    public class CreateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
+       : IRequestHandler<CreateCategoryCommand, IResponseWrapper>
+    {
+        private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
+        private readonly ICacheService _cacheService = cacheService;
+
+        public async ValueTask<IResponseWrapper> Handle(CreateCategoryCommand request, CancellationToken ct)
+        {
+            if (await _applicationDbContext.Categories.AnyAsync(o => o.Name.ToUpper() == request.Name.Trim().ToUpper(), ct))
+            {
+                return ResponseWrapper.Fail("Category with this name already exists.");
+            }
+
+            if (await _applicationDbContext.Categories.AnyAsync(o => o.Slug.ToUpper() == request.Slug.Trim().ToUpper(), ct))
+            {
+                return ResponseWrapper.Fail("Category with this slug already exists.");
+            }
+
+            // Map to entity
+            var category = request.Adapt<Category>();
+
+            await _applicationDbContext.Categories.AddAsync(category, ct);
+            await _applicationDbContext.SaveChangesAsync(ct);
+
+            foreach (var key in CategoryCacheKeys.All)
+            {
+                _cacheService.Remove(key);
+            }
+
+            return ResponseWrapper.Success("Category created successfully.");
+        }
+    }
+}

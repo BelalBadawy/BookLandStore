@@ -6,7 +6,7 @@
         string? Link,
         string Type,
         int? ParentId,
-        int Order,
+        int SortOrder,
         bool IsActive
     );
 }

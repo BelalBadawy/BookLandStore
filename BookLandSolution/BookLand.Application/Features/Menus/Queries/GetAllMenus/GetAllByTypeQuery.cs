@@ -21,7 +21,9 @@ namespace BookLand.Application.Features.Menus.Queries.GetAllMenus
                     .Where(
                             m => request.Type == null ||
                             m.Type.ToUpper() == request.Type.Trim().ToUpper()
-                          ).AsNoTracking().ToListAsync(ct);
+                          ).AsNoTracking()
+                    .OrderBy(x => x.SortOrder)
+                    .ToListAsync(ct);
 
             if (menus != null && menus.Any())
             {

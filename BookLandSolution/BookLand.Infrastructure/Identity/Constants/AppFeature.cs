@@ -11,7 +11,7 @@
 
         // Product Ecosystem
         //public const string Products = nameof(Products);
-        //public const string Categories = nameof(Categories);
+        public const string Categories = nameof(Categories);
         //public const string Tags = nameof(Tags);
         //public const string Attributes = nameof(Attributes);
         //public const string AttributeValues = nameof(AttributeValues);

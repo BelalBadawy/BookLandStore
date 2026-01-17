@@ -14,7 +14,7 @@ namespace BookLand.Application.Features.Menus
                     src.Link,
                     src.Type,
                     src.ParentId,
-                    src.Order,
+                    src.SortOrder,
                     src.IsActive
                 ));
 

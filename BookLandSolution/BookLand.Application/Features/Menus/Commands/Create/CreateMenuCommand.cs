@@ -7,7 +7,7 @@ namespace BookLand.Application.Features.Menus.Commands.Create
         string? Link,
         string Type,
         int? ParentId,
-        int Order,
+        int SortOrder,
         bool IsActive
     ) : IRequest<IResponseWrapper>, IValidateMe;
 

@@ -24,9 +24,9 @@
                 .Must(type => type == "Top" || type == "Bottom")
                 .WithMessage("Type must be either 'Top' or 'Bottom'.");
 
-            RuleFor(x => x.Order)
+            RuleFor(x => x.SortOrder)
                 .GreaterThanOrEqualTo(0)
-                .WithMessage("Order must be zero or a positive number.");
+                .WithMessage("SortOrder must be zero or a positive number.");
 
             RuleFor(x => x.Link)
                 .NotNull()

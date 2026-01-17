@@ -28,6 +28,7 @@ namespace BookLand.Infrastructure.Persistence.Contexts
         }
 
         public DbSet<Menu> Menus => Set<Menu>();
+        public DbSet<Category> Categories => Set<Category>();
 
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
