@@ -1,6 +1,10 @@
 ﻿using BookLand.Infrastructure.Extensions;
 using BookLand.Infrastructure.Identity.Models;
+using BookLand.Infrastructure.Persistence.Audit;
+using BookLand.Domain.Entities;
+using BookLand.Application.Interfaces.Common;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace BookLand.Infrastructure.Persistence.Contexts
 {
@@ -29,12 +33,113 @@ namespace BookLand.Infrastructure.Persistence.Contexts
 
         public DbSet<Menu> Menus => Set<Menu>();
         public DbSet<Category> Categories => Set<Category>();
+        public DbSet<AuditTrail> AuditTrails => Set<AuditTrail>();
 
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
 
             // optionsBuilder.UseLoggerFactory(_loggerFactory);
+        }
+
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            var enableAuditLog = _configuration.GetValue<bool>("EnableAuditLog");
+
+            if (!enableAuditLog)
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+
+            var auditEntries = OnBeforeSaveChanges();
+            var result = await base.SaveChangesAsync(cancellationToken);
+            await OnAfterSaveChanges(auditEntries);
+            return result;
+        }
+
+        private List<AuditEntry> OnBeforeSaveChanges()
+        {
+            ChangeTracker.DetectChanges();
+            var auditEntries = new List<AuditEntry>();
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                if (entry.Entity is AuditTrail || entry.State == EntityState.Detached || entry.State == EntityState.Unchanged)
+                    continue;
+
+                var userId = _currentUserService.GetUserId();
+
+                // Soft Delete Handling
+                if (entry.State == EntityState.Deleted && entry.Entity is ISoftDelete softDelete)
+                {
+                    entry.State = EntityState.Modified;
+                    softDelete.SoftDeleted = true;
+                    softDelete.DeletedAt = DateTime.UtcNow;
+                    softDelete.DeletedBy = userId;
+                }
+
+                var auditEntry = new AuditEntry(entry)
+                {
+                    TableName = entry.Entity.GetType().Name,
+                    UserId = userId
+                };
+                auditEntries.Add(auditEntry);
+                foreach (var property in entry.Properties)
+                {
+                    string propertyName = property.Metadata.Name;
+                    if (property.Metadata.IsPrimaryKey())
+                    {
+                        auditEntry.KeyValues[propertyName] = property.CurrentValue!;
+                        continue;
+                    }
+                    switch (entry.State)
+                    {
+                        case EntityState.Added:
+                            auditEntry.Type = "Create";
+                            auditEntry.NewValues[propertyName] = property.CurrentValue!;
+                            break;
+                        case EntityState.Deleted:
+                            auditEntry.Type = "Delete";
+                            auditEntry.OldValues[propertyName] = property.OriginalValue!;
+                            break;
+                        case EntityState.Modified:
+                            if (property.IsModified)
+                            {
+                                auditEntry.Type = "Update";
+                                auditEntry.OldValues[propertyName] = property.OriginalValue!;
+                                auditEntry.NewValues[propertyName] = property.CurrentValue!;
+                            }
+                            break;
+                    }
+                }
+            }
+            foreach (var auditEntry in auditEntries.Where(_ => !_.HasTemporaryProperties))
+            {
+                AuditTrails.Add(auditEntry.ToAudit());
+            }
+            return auditEntries.Where(_ => _.HasTemporaryProperties).ToList();
+        }
+
+        private Task OnAfterSaveChanges(List<AuditEntry> auditEntries)
+        {
+            if (auditEntries == null || auditEntries.Count == 0)
+                return Task.CompletedTask;
+
+            foreach (var auditEntry in auditEntries)
+            {
+                foreach (var prop in auditEntry.TemporaryProperties)
+                {
+                    if (prop.Metadata.IsPrimaryKey())
+                    {
+                        auditEntry.KeyValues[prop.Metadata.Name] = prop.CurrentValue!;
+                    }
+                    else
+                    {
+                        auditEntry.NewValues[prop.Metadata.Name] = prop.CurrentValue!;
+                    }
+                }
+                AuditTrails.Add(auditEntry.ToAudit());
+            }
+            return SaveChangesAsync();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
