@@ -20,15 +20,18 @@ namespace BookLand.Infrastructure.Persistence.Contexts
     {
         private IConfiguration _configuration;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IDateTimeService _dateTimeService;
         private IDbContextTransaction? _dbContextTransaction;
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options,
             IConfiguration configuration,
-            ICurrentUserService currentUserService)
+            ICurrentUserService currentUserService,
+            IDateTimeService dateTimeService)
             : base(options)
         {
             _configuration = configuration;
             _currentUserService = currentUserService;
+            _dateTimeService = dateTimeService;
         }
 
         public DbSet<Menu> Menus => Set<Menu>();
@@ -44,6 +47,35 @@ namespace BookLand.Infrastructure.Persistence.Contexts
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
+            var userId = _currentUserService.GetUserId();
+            var dateTime = _dateTimeService.NowUtc;
+
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                if (entry.State == EntityState.Added || entry.State == EntityState.Modified)
+                {
+                    if (entry.Entity is IAuditable auditable)
+                    {
+                        if (entry.State == EntityState.Added)
+                        {
+                            auditable.CreatedAt = dateTime;
+                            auditable.CreatedBy = userId;
+                        }
+
+                        auditable.LastModifiedAt = dateTime;
+                        auditable.LastModifiedBy = userId;
+                    }
+                }
+
+                if (entry.State == EntityState.Deleted && entry.Entity is ISoftDelete softDelete)
+                {
+                    entry.State = EntityState.Modified;
+                    softDelete.SoftDeleted = true;
+                    softDelete.DeletedAt = dateTime;
+                    softDelete.DeletedBy = userId;
+                }
+            }
+
             var enableAuditLog = _configuration.GetValue<bool>("EnableAuditLog");
 
             if (!enableAuditLog)
@@ -67,15 +99,6 @@ namespace BookLand.Infrastructure.Persistence.Contexts
                     continue;
 
                 var userId = _currentUserService.GetUserId();
-
-                // Soft Delete Handling
-                if (entry.State == EntityState.Deleted && entry.Entity is ISoftDelete softDelete)
-                {
-                    entry.State = EntityState.Modified;
-                    softDelete.SoftDeleted = true;
-                    softDelete.DeletedAt = DateTime.UtcNow;
-                    softDelete.DeletedBy = userId;
-                }
 
                 var auditEntry = new AuditEntry(entry)
                 {

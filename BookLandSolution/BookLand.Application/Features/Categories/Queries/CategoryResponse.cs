@@ -6,6 +6,7 @@ namespace BookLand.Application.Features.Categories.Queries
         string Slug,
         int? ParentId,
         bool IsActive,
-        int SortOrder
+        int SortOrder,
+        byte[] RowVersion
     );
 }

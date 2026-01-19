@@ -5,7 +5,7 @@ namespace BookLand.Domain.Entities
     /// <summary>
     /// Represents a product category.
     /// </summary>
-    public class Category : BaseEntity<int>, ISoftDelete
+    public class Category : BaseEntity<int>, IFullEntity
     {
         /// <summary>
         /// Display name of the category.
@@ -42,5 +42,13 @@ namespace BookLand.Domain.Entities
         public bool SoftDeleted { get; set; }
         public int? DeletedBy { get; set; }
         public DateTime? DeletedAt { get; set; }
+
+        public int? CreatedBy { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public int? LastModifiedBy { get; set; }
+        public DateTime? LastModifiedAt { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }

@@ -14,7 +14,8 @@ namespace BookLand.Application.Features.Categories
                     src.Slug,
                     src.ParentId,
                     src.IsActive,
-                    src.SortOrder
+                    src.SortOrder,
+                    src.RowVersion
                 ));
         }
     }

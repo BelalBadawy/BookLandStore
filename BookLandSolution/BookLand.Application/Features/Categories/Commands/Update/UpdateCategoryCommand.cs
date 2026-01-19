@@ -9,7 +9,8 @@ namespace BookLand.Application.Features.Categories.Commands.Update
         string Slug,
         int? ParentId,
         bool IsActive,
-        int SortOrder
+        int SortOrder,
+        byte[] RowVersion
     ) : IRequest<IResponseWrapper>, IValidateMe;
 
     public class UpdateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
@@ -40,8 +41,15 @@ namespace BookLand.Application.Features.Categories.Commands.Update
             // Map properties
             request.Adapt(category);
 
-            _applicationDbContext.Categories.Update(category);
-            await _applicationDbContext.SaveChangesAsync(ct);
+            try
+            {
+                _applicationDbContext.Categories.Update(category);
+                await _applicationDbContext.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return ResponseWrapper.Fail("The record you attempted to edit was modified by another user after you got the original value. The edit operation was canceled.");
+            }
 
             foreach (var key in CategoryCacheKeys.All)
             {
