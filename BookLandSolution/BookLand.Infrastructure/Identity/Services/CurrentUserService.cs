@@ -39,7 +39,14 @@ namespace BookLand.Infrastructure.Identity.Services
         }
 
         public bool IsAuthenticated()
-            => _principal.Identity.IsAuthenticated;
+        {
+            if (_principal == null || _principal.Identity == null)
+            {
+                return false;
+            }
+
+            return _principal.Identity.IsAuthenticated;
+        }
 
         public bool IsInRole(string roleName)
         {
