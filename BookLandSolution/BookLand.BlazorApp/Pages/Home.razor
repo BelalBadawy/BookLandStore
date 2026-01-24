@@ -1,7 +1,47 @@
 ﻿@page "/"
+@using BookLand.BlazorApp.Components.FE
+@using BookLand.BlazorApp.Services
+@inject IBooklandJs BooklandJs
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<!--Swiper Banner -->
+<SwiperBanner />
 
-Welcome to your new app.
+<!-- Client Start-->
+<Clients />
+
+<!-- RecommendSection -->
+<RecommendSection />
+
+<WhyChooseUs />
+    
+<BooksonSale />
+
+<FeaturedProduct />
+
+<SpecialOffers />
+
+<Testimonials />
+
+<LatestNews />
+
+<FeatureBox />
+
+<Newsletter />
+
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Init runs once: Sets up global scroll events, search bars, etc.
+            await BooklandJs.InitAsync();
+        }
+
+        // Load runs every render (or only first depending on logic).
+        // This initializes Swiper, CounterUp, Masonry which require elements in DOM.
+        await BooklandJs.LoadAsync();
+    }
+}

@@ -73,6 +73,7 @@ app.UseInfrastructureAsync().GetAwaiter().GetResult();
 
 app.MapAccountEndpoints();
 app.MapCategoryEndpoints();
+app.MapBannerEndpoints();
 app.MapMenuEndpoints();
 app.MapRoleEndpoints();
 app.MapUserEndpoints();

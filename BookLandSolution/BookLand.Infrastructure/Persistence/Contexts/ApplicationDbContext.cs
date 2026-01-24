@@ -36,6 +36,7 @@ namespace BookLand.Infrastructure.Persistence.Contexts
 
         public DbSet<Menu> Menus => Set<Menu>();
         public DbSet<Category> Categories => Set<Category>();
+        public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<AuditTrail> AuditTrails => Set<AuditTrail>();
 
 

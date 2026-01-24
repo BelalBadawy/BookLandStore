@@ -5,29 +5,56 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BookLand.BlazorApp</title>
+
     <base href="/" />
     <link rel="preload" id="webassembly" />
-    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css" />
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link href="BookLand.BlazorApp.styles.css" rel="stylesheet" />
+    <!-- FAVICONS ICON -->
+    <link rel="icon" type="image/x-icon" href="images/favicon.png" />
+
+    <!-- PAGE TITLE HERE -->
+    <title>Bookland Book Store Ecommerce Website</title>
+
+    <!-- MOBILE SPECIFIC -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- STYLESHEETS -->
+    <link rel="stylesheet" type="text/css" href="vendor/bootstrap-select/dist/css/bootstrap-select.min.css">
+    <link rel="stylesheet" type="text/css" href="icons/fontawesome/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="vendor/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" type="text/css" href="vendor/animate/animate.css">
+    <link rel="stylesheet" type="text/css" href="css/style.css">
+
+    <!-- GOOGLE FONTS-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="lib/sweetalert2/SweetAlert2-bootstrap5.css">
+    <link rel="stylesheet" href="lib/toastr/toastr.min.css">
+
     <script type="importmap"></script>
 </head>
 
 <body>
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+
     </div>
 
-    <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
-        <span class="dismiss">🗙</span>
-    </div>
+    <!-- JAVASCRIPT FILES ========================================= -->
+    <script src="js/jquery.min.js"></script><!-- JQUERY MIN JS -->
+    <script src="vendor/wow/wow.min.js"></script><!-- WOW JS -->
+    <script src="vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script><!-- BOOTSTRAP MIN JS -->
+    <script src="vendor/bootstrap-select/dist/js/bootstrap-select.min.js"></script><!-- BOOTSTRAP SELECT MIN JS -->
+    <script src="vendor/counter/waypoints-min.js"></script><!-- WAYPOINTS JS -->
+    <script src="vendor/counter/counterup.min.js"></script><!-- COUNTERUP JS -->
+    <script src="vendor/swiper/swiper-bundle.min.js"></script><!-- SWIPER JS -->
+    <script src="js/dz.carousel.js"></script><!-- DZ CAROUSEL JS -->
+    <script src="js/bookland.js"></script>
+
+    <script src="lib/toastr/toastr.min.js"></script>
+    <script src="lib/sweetalert2/sweetalert2.js"></script>
+
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

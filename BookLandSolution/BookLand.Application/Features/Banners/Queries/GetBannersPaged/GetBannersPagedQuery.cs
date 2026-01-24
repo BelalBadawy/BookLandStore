@@ -1,0 +1,70 @@
+using BookLand.Application.Features.Banners.Queries;
+using BookLand.Application.Dtos.Pagination;
+
+namespace BookLand.Application.Features.Banners.Queries.GetBannersPaged
+{
+    public class GetBannersPagedQuery : IRequest<IResponseWrapper<PagedResult<BannerResponse>>>, IValidateMe
+    {
+        public PagedFilterRequest PagedFilterRequest { get; set; } = new();
+    }
+
+    public class GetBannersPagedQueryHandler(IApplicationDbContext context, ICacheService cacheService)
+        : IRequestHandler<GetBannersPagedQuery, IResponseWrapper<PagedResult<BannerResponse>>>
+    {
+        public async ValueTask<IResponseWrapper<PagedResult<BannerResponse>>> Handle(GetBannersPagedQuery request, CancellationToken ct)
+        {
+            var pagedFilter = request.PagedFilterRequest;
+            var cacheKey = BannerCacheKeys.GetPaged(pagedFilter.ToString() ?? "");
+            if (cacheService.TryGet<PagedResult<BannerResponse>>(cacheKey, out var cachedResponse))
+            {
+                return ResponseWrapper<PagedResult<BannerResponse>>.Success(cachedResponse);
+            }
+
+            var query = context.Banners.AsNoTracking();
+
+            // Filtering
+            if (!string.IsNullOrWhiteSpace(pagedFilter.SearchTerm))
+            {
+                var term = pagedFilter.SearchTerm.Trim().ToLower();
+                query = query.Where(x =>
+                    (x.Title != null && x.Title.ToLower().Contains(term)) ||
+                    (x.SubTitle != null && x.SubTitle.ToLower().Contains(term)) ||
+                    (x.Position != null && x.Position.ToLower().Contains(term)));
+            }
+
+            if (pagedFilter.IsActive.HasValue)
+            {
+                query = query.Where(x => x.IsActive == pagedFilter.IsActive.Value);
+            }
+
+            // Sorting
+            query = pagedFilter.SortBy?.ToLower() switch
+            {
+                "title" => pagedFilter.SortDirection == "desc"
+                    ? query.OrderByDescending(x => x.Title)
+                    : query.OrderBy(x => x.Title),
+                "priority" => pagedFilter.SortDirection == "desc"
+                    ? query.OrderByDescending(x => x.Priority)
+                    : query.OrderBy(x => x.Priority),
+                "position" => pagedFilter.SortDirection == "desc"
+                    ? query.OrderByDescending(x => x.Position)
+                    : query.OrderBy(x => x.Position),
+                _ => query.OrderBy(x => x.Id)
+            };
+
+            // Pagination
+            var totalCount = await query.CountAsync(ct);
+            var items = await query
+                .Skip((pagedFilter.PageNumber - 1) * pagedFilter.PageSize)
+                .Take(pagedFilter.PageSize)
+                .ProjectToType<BannerResponse>()
+                .ToListAsync(ct);
+
+            var result = PagedResult<BannerResponse>.Create(items, totalCount, pagedFilter.PageNumber, pagedFilter.PageSize);
+
+            cacheService.Set(cacheKey, result);
+
+            return ResponseWrapper<PagedResult<BannerResponse>>.Success(result);
+        }
+    }
+}

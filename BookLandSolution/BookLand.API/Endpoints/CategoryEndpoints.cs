@@ -1,11 +1,13 @@
 
+using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontend;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin;
 using BookLand.Application.Features.Categories.Commands.Create;
 using BookLand.Application.Features.Categories.Commands.Update;
 using BookLand.Application.Features.Categories.Commands.Delete;
 using BookLand.Application.Features.Categories.Queries.GetAllCategories;
 using BookLand.Application.Features.Categories.Queries.GetCategoryById;
-using BookLand.Application.Features.Categories.Queries;
-using BookLand.Application.Features.Categories.Queries.GetCategoriesPaged;
 using BookLand.Application.Dtos.Pagination;
 
 namespace BookLand.API.Endpoints;
@@ -19,18 +21,34 @@ public static class CategoryEndpoints
 
         group.MapGet("/", async (ISender sender) =>
         {
-            var response = await sender.Send(new GetAllCategoriesQuery());
+            var response = await sender.Send(new GetCategoriesFrontendQuery());
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<List<CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<List<BookLand.Application.Features.Categories.Queries.GetCategoriesFrontend.CategoryResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
-        group.MapGet("/paged", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
+        group.MapGet("/admin", async (ISender sender) =>
         {
-            var response = await sender.Send(new GetCategoriesPagedQuery { PagedFilterRequest = request });
+            var response = await sender.Send(new GetCategoriesAdminQuery());
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Read))
+          .Produces<IResponseWrapper<List<BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
+
+        group.MapGet("/paged/frontend", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
+        {
+            var response = await sender.Send(new GetCategoriesFrontendPagedQuery { PagedFilterRequest = request });
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<PagedResult<CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
+
+        group.MapGet("/paged/admin", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
+        {
+            var response = await sender.Send(new GetCategoriesAdminPagedQuery { PagedFilterRequest = request });
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Read))
+          .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged.CategoryResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
 
@@ -39,7 +57,7 @@ public static class CategoryEndpoints
             var response = await sender.Send(new GetCategoryByIdQuery(id));
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<CategoryResponse>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<BookLand.Application.Features.Categories.Queries.CategoryResponse>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
         // Note: MenuEndpoints.cs GetById used RequireAuthorization. I'm making it public as categories are usually public. 
         // Strict pattern: Menu GetById was Protected.
