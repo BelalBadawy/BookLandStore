@@ -8,6 +8,7 @@
         public const string RoleClaims = nameof(RoleClaims);
 
         public const string Menus = nameof(Menus);
+        public const string Banners = nameof(Banners);
 
         // Product Ecosystem
         //public const string Products = nameof(Products);
