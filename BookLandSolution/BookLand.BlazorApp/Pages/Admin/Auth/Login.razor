@@ -1,0 +1,169 @@
+@page "/admin/login"
+@layout EmptyLayout
+@using BlazorApp.Models.Account
+@using BlazorApp.Services
+@using BlazorApp.Providers
+@using Microsoft.AspNetCore.Components.Authorization
+@using global::BlazorApp.Services
+
+@inject IAccountService AccountService
+@inject AssetLoaderService AssetLoader
+@inject ILoggingService Logger
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+@*
+    Admin Login Page
+    
+    This page provides a login form for administrators to authenticate.
+    Uses the EmptyLayout to display only the login form without navigation.
+    
+    Authentication Flow:
+    1. User enters email and password
+    2. Form is validated using DataAnnotations
+    3. LoginAsync is called via AccountService
+    4. If successful, tokens are saved to localStorage
+    5. AuthenticationStateProvider is notified
+    6. User is redirected to /admin/counter
+    
+    Note: Small delays (50ms, 100ms) are used to ensure localStorage writes
+    complete before navigation and auth state updates.
+*@
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4">Admin Login</h3>
+
+                    <EditForm Model="@loginModel" OnValidSubmit="@HandleLogin">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <InputText id="email" class="form-control" @bind-Value="loginModel.Email" placeholder="Enter your email" />
+                            <ValidationMessage For="@(() => loginModel.Email)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <InputText id="password" type="password" class="form-control" @bind-Value="loginModel.Password" placeholder="Enter your password" />
+                            <ValidationMessage For="@(() => loginModel.Password)" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" disabled="@isLoading">
+                                @if (isLoading)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    <span>Logging in...</span>
+                                }
+                                else
+                                {
+                                    <span>Login</span>
+                                }
+                            </button>
+                        </div>
+                    </EditForm>
+
+                    <div class="text-center mt-3">
+                        <a href="/forgot-password" class="text-muted">Forgot Password?</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Login form model bound to the EditForm
+    private TokenRequest loginModel = new TokenRequest();
+
+    // Loading state to disable the submit button and show spinner
+    private bool isLoading = false;
+
+    /// <summary>
+    /// Handles the login form submission.
+    /// </summary>
+    /// <remarks>
+    /// Process:
+    /// 1. Set loading state
+    /// 2. Call AccountService.LoginAsync
+    /// 3. If successful:
+    ///    - Wait for localStorage to finish writing (50ms delay)
+    ///    - Notify AuthenticationStateProvider
+    ///    - Show success message
+    ///    - Wait for auth state to propagate (100ms delay)
+    ///    - Navigate to admin dashboard
+    /// 4. If failed:
+    ///    - Show error message from API
+    /// 5. Always reset loading state
+    ///
+    /// Debug Logging: Console.WriteLine statements are used for debugging.
+    /// TODO: Replace with proper logging framework in production.
+    /// </remarks>
+    private async Task HandleLogin()
+    {
+        isLoading = true;
+        try
+        {
+            // Log login attempt
+            Logger.LogInformation("Starting login process for user: {Email}", loginModel.Email);
+
+            // Call the account service to authenticate
+            var result = await AccountService.LoginAsync(loginModel);
+            Logger.LogDebug("Login result - IsSuccessful: {IsSuccessful}, HasData: {HasData}", result.IsSuccessful, result.Data != null);
+
+            if (result.IsSuccessful && result.Data != null)
+            {
+                Logger.LogInformation("Login successful for user: {Email}", loginModel.Email);
+
+                // Give a moment for localStorage to finish writing
+                // This ensures tokens are available before auth state is checked
+                await Task.Delay(50);
+
+                // Notify the authentication state provider that the user has logged in
+                // This triggers a re-evaluation of authentication state
+                if (AuthStateProvider is ApiAuthenticationStateProvider apiAuthProvider)
+                {
+                    Logger.LogDebug("Notifying auth state provider");
+                    apiAuthProvider.LoggedIn();
+                }
+
+                // Show success notification
+                await AssetLoader.ShowSuccessAsync("Login successful! Welcome back.");
+
+                // Small delay to let the auth state propagate through the application
+                // This prevents race conditions where protected pages check auth before it's updated
+                await Task.Delay(100);
+
+                Logger.LogInformation("Navigating to /admin/counter");
+
+                // Navigate to admin dashboard
+                Navigation.NavigateTo("/admin/counter");
+            }
+            else
+            {
+                // Login failed - show error messages from the API
+                var errorMessage = result.Messages != null && result.Messages.Any()
+                    ? string.Join(", ", result.Messages)
+                    : "Login failed. Please check your credentials.";
+
+                Logger.LogWarning("Login failed for user {Email}: {ErrorMessage}", loginModel.Email, errorMessage);
+                await AssetLoader.ShowErrorAsync(errorMessage);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Unexpected error during login
+            Logger.LogError(ex, "Exception during login for user: {Email}", loginModel.Email);
+            await AssetLoader.ShowErrorAsync($"An error occurred: {ex.Message}");
+        }
+        finally
+        {
+            // Always reset loading state, even if an exception occurred
+            isLoading = false;
+        }
+    }
+}

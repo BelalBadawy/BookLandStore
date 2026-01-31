@@ -1,0 +1,43 @@
+﻿@using BlazorApp.Services
+@inherits LayoutComponentBase
+
+@*
+    Empty Layout
+    
+    This layout provides a minimal page structure without navigation or sidebars.
+    Used for pages that need to be displayed in isolation.
+    
+    Use Cases:
+    - Login page (no navigation needed)
+    - Registration page
+    - Password reset page
+    - Error pages
+    - Any page that should display without the standard UI chrome
+    
+    Asset Loading:
+    - Loads the same assets as AdminLayout (Bootstrap, app.css, toastr)
+    - This ensures consistent styling across login and admin pages
+    - The "Empty" layout type is handled by AssetLoaderService
+    
+    Note: This layout uses the same assets as Admin because they share
+    the same design system. Only the layout structure differs.
+*@
+
+@Body
+
+@code {
+    /// <summary>
+    /// Initializes the layout by loading assets.
+    /// </summary>
+    /// <remarks>
+    /// Loads the "Empty" asset set, which currently includes the same
+    /// assets as the Admin layout (Bootstrap, app.css, toastr, jQuery).
+    /// 
+    /// This ensures that login and admin pages have consistent styling
+    /// while keeping the layout structure minimal.
+    /// </remarks>
+    protected override async Task OnInitializedAsync()
+    {
+       
+    }
+}
