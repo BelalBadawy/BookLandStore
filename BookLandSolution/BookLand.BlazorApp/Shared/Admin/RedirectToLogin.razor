@@ -1,0 +1,51 @@
+@inject NavigationManager Nav
+
+@*
+    Redirect to Login Component
+    
+    This component automatically redirects unauthenticated users to the login page.
+    It preserves the original URL as a return URL so users can be redirected back
+    after successful authentication.
+    
+    Usage:
+    - Used in AuthorizeView's NotAuthorized section
+    - Triggered when a user tries to access a protected page without authentication
+    
+    Redirect Flow:
+    1. Get the current URL (the page the user tried to access)
+    2. Convert it to a relative path
+    3. URL-encode it to safely pass as a query parameter
+    4. Navigate to /admin/login?returnUrl=<encoded-url>
+    5. After login, the login page can redirect back to the original URL
+    
+    Note: forceLoad is set to true to ensure a full page reload.
+    This is important because it forces the authentication state to be re-evaluated.
+*@
+
+@code {
+    /// <summary>
+    /// Redirects to the login page with the current URL as a return URL.
+    /// </summary>
+    /// <remarks>
+    /// This method is called when the component is initialized.
+    /// It runs synchronously during the component lifecycle.
+    /// 
+    /// The forceLoad parameter ensures a full page reload, which:
+    /// - Clears any cached authentication state
+    /// - Forces Blazor to re-evaluate authentication
+    /// - Ensures the login page is displayed correctly
+    /// 
+    /// The returnUrl parameter allows the login page to redirect back
+    /// to the original page after successful authentication.
+    /// </remarks>
+    protected override void OnInitialized()
+    {
+        // Get the current URL as a relative path
+        var returnUrl = Nav.ToBaseRelativePath(Nav.Uri);
+        
+        // Navigate to login with return URL
+        // forceLoad: true ensures a full page reload
+        Nav.NavigateTo($"/admin/login?returnUrl={Uri.EscapeDataString(returnUrl)}",
+                       forceLoad: true);
+    }
+}

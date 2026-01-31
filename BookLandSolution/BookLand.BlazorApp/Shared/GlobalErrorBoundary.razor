@@ -1,0 +1,161 @@
+@using BlazorApp.Services
+@using Microsoft.AspNetCore.Components.Web
+@inherits ErrorBoundaryBase
+@inject ILoggingService Logger
+@inject NavigationManager Navigation
+
+@*
+    Global Error Boundary
+    
+    This component catches unhandled exceptions in child components and displays
+    a user-friendly error message instead of crashing the application.
+    
+    Features:
+    - Catches all rendering errors in child components
+    - Logs errors with full stack trace
+    - Shows user-friendly error message
+    - Provides recovery options (reload page, go home)
+    - Shows technical details in development mode
+*@
+
+@if (CurrentException is null)
+{
+    @* No error - render child content normally *@
+    @ChildContent
+}
+else
+{
+    @* Error occurred - show error UI *@
+    <div class="error-boundary-container">
+        <div class="container mt-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h4 class="mb-0">
+                                <i class="bi bi-exclamation-octagon-fill"></i> 
+                                Something Went Wrong
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <p class="lead">
+                                We're sorry, but an unexpected error occurred while processing your request.
+                            </p>
+                            
+                            <p class="text-muted">
+                                The error has been logged and our team will investigate. 
+                                Please try one of the following options:
+                            </p>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-start mb-3">
+                                <button class="btn btn-primary" @onclick="RecoverFromError">
+                                    <i class="bi bi-arrow-clockwise"></i> Reload Page
+                                </button>
+                                <button class="btn btn-outline-secondary" @onclick="GoHome">
+                                    <i class="bi bi-house-fill"></i> Go to Home
+                                </button>
+                            </div>
+
+                            @if (ShowTechnicalDetails)
+                            {
+                                <hr />
+                                <details open>
+                                    <summary class="text-danger fw-bold" style="cursor: pointer;">
+                                        Technical Details (Development Mode)
+                                    </summary>
+                                    <div class="mt-3">
+                                        <p><strong>Exception Type:</strong> @CurrentException.GetType().Name</p>
+                                        <p><strong>Message:</strong> @CurrentException.Message</p>
+                                        
+                                        @if (!string.IsNullOrEmpty(CurrentException.StackTrace))
+                                        {
+                                            <p><strong>Stack Trace:</strong></p>
+                                            <pre class="bg-light p-3 border rounded" style="max-height: 400px; overflow-y: auto; font-size: 0.85rem;">@CurrentException.StackTrace</pre>
+                                        }
+
+                                        @if (CurrentException.InnerException != null)
+                                        {
+                                            <p><strong>Inner Exception:</strong> @CurrentException.InnerException.Message</p>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                        </div>
+                        <div class="card-footer text-muted">
+                            <small>Error ID: @ErrorId | Time: @ErrorTime.ToString("yyyy-MM-dd HH:mm:ss")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The child content to render when no error has occurred.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Whether to show technical error details.
+    /// Should be true in development, false in production.
+    /// </summary>
+    [Parameter]
+    public bool ShowTechnicalDetails { get; set; } = true;
+
+    /// <summary>
+    /// Unique identifier for this error occurrence.
+    /// </summary>
+    private string ErrorId { get; set; } = Guid.NewGuid().ToString("N").Substring(0, 8);
+
+    /// <summary>
+    /// When the error occurred.
+    /// </summary>
+    private DateTime ErrorTime { get; set; } = DateTime.Now;
+
+    /// <summary>
+    /// Called when an error is caught by the error boundary.
+    /// </summary>
+    /// <param name="exception">The exception that was thrown.</param>
+    protected override Task OnErrorAsync(Exception exception)
+    {
+        // Log the error with full details
+        Logger.LogError(exception, "Unhandled exception caught by ErrorBoundary. Error ID: {ErrorId}", ErrorId);
+
+        // Update error tracking
+        ErrorTime = DateTime.Now;
+        ErrorId = Guid.NewGuid().ToString("N").Substring(0, 8);
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Recovers from the error by reloading the current page.
+    /// </summary>
+    private void RecoverFromError()
+    {
+        Logger.LogInformation("User initiated error recovery (reload)");
+        
+        // Reset the error boundary state
+        base.Recover();
+        
+        // Force a full page reload to clear any bad state
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+    }
+
+    /// <summary>
+    /// Navigates to the home page to recover from the error.
+    /// </summary>
+    private void GoHome()
+    {
+        Logger.LogInformation("User navigated to home after error");
+        
+        // Reset the error boundary state
+        base.Recover();
+        
+        // Navigate to home page
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+}

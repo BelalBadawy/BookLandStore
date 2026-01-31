@@ -210,14 +210,6 @@ namespace BookLand.Infrastructure.Identity.Services
             return principal;
         }
 
-        Task<IResponseWrapper<TokenResponse>> ITokenService.GetTokenAsync(TokenRequest tokenRequest)
-        {
-            throw new NotImplementedException();
-        }
 
-        Task<IResponseWrapper<TokenResponse>> ITokenService.GetRefreshTokenAsync(RefreshTokenRequest refreshTokenRequest)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

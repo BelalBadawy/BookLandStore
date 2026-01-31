@@ -1,0 +1,79 @@
+﻿@using BlazorApp.Services
+@using BookLand.BlazorApp.Shared.Admin
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
+
+@*
+    Admin Layout
+    
+    This layout is used for all admin pages that require authentication.
+    
+    Features:
+    - Requires "Admin" role via AuthorizeView
+    - Redirects unauthorized users to login page
+    - Includes sidebar navigation (NavMenu component)
+    - Loads admin-specific CSS and JavaScript assets
+    
+    Authorization Flow:
+    - AuthorizeView checks if user has "Admin" role
+    - If authorized: Shows the admin layout with navigation
+    - If not authorized: Shows RedirectToLogin component
+    
+    Asset Loading:
+    - OnInitializedAsync loads admin assets via AssetLoaderService
+    - Assets include Bootstrap, app.css, toastr, and jQuery
+    - Assets are cleared when switching to other layouts
+*@
+
+<AuthorizeView Roles="Admin">
+    <Authorized>
+        @* Admin layout markup *@
+        <div class="page-wraper">
+
+            <!-- Header -->
+            <HeaderAdmin />
+
+            <div class="page-content bg-white">
+
+                @Body
+
+            </div>
+
+            <!-- Footer -->
+            <FooterAdmin />
+
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        @* Redirect to login if not authorized *@
+        <RedirectToLogin />
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    /// <summary>
+    /// Initializes the layout by loading admin-specific assets.
+    /// </summary>
+    /// <remarks>
+    /// This method is called when the layout is first rendered.
+    /// It switches to the "Admin" asset set, which includes:
+    /// - Bootstrap CSS and JS
+    /// - app.css for admin styling
+    /// - Toastr for notifications
+    /// - jQuery (required by Bootstrap and toastr)
+    /// 
+    /// The AssetLoaderService ensures that:
+    /// - Previous layout assets are cleared
+    /// - Bootstrap instances are cleaned up
+    /// - New assets are loaded into the custom container
+    /// </remarks>
+    protected override async Task OnInitializedAsync()
+    {
+        // Load admin-specific assets
+        //await AssetLoader.SwitchLayoutAssetsAsync("Admin");
+        
+        // Uncomment to load additional page-specific scripts:
+        // await AssetLoader.LoadScriptsAsync("js/special-page.js");
+    }
+}

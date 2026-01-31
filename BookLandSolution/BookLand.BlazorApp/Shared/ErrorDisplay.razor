@@ -1,0 +1,86 @@
+@using BlazorApp.Services
+@inject ILoggingService Logger
+
+@*
+    Error Display Component
+    
+    A reusable component for displaying error messages to users.
+    Can be used anywhere in the application to show errors in a consistent way.
+    
+    Features:
+    - Styled Bootstrap alert
+    - Dismissible with close button
+    - Optional detailed error information (shown in development mode)
+    - Optional stack trace display
+    
+    Usage:
+    <ErrorDisplay 
+        ErrorMessage="@errorMessage" 
+        ErrorDetails="@errorDetails" 
+        ShowDetails="@isDevelopment" 
+        OnDismiss="@HandleDismiss" />
+*@
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <h4 class="alert-heading">
+            <i class="bi bi-exclamation-triangle-fill"></i> Error
+        </h4>
+        
+        <p class="mb-0">@ErrorMessage</p>
+        
+        @if (ShowDetails && !string.IsNullOrEmpty(ErrorDetails))
+        {
+            <hr />
+            <details>
+                <summary class="text-muted" style="cursor: pointer;">
+                    <small>Show technical details</small>
+                </summary>
+                <pre class="mt-2 mb-0 text-muted" style="font-size: 0.85rem; max-height: 300px; overflow-y: auto;">@ErrorDetails</pre>
+            </details>
+        }
+        
+        @if (OnDismiss.HasDelegate)
+        {
+            <button type="button" class="btn-close" @onclick="HandleDismiss" aria-label="Close"></button>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The main error message to display to the user.
+    /// </summary>
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>
+    /// Optional detailed error information (stack trace, exception details).
+    /// Only shown when ShowDetails is true.
+    /// </summary>
+    [Parameter]
+    public string? ErrorDetails { get; set; }
+
+    /// <summary>
+    /// Whether to show the detailed error information.
+    /// Typically set to true in development, false in production.
+    /// </summary>
+    [Parameter]
+    public bool ShowDetails { get; set; } = false;
+
+    /// <summary>
+    /// Callback invoked when the user dismisses the error.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnDismiss { get; set; }
+
+    /// <summary>
+    /// Handles the dismiss button click.
+    /// </summary>
+    private async Task HandleDismiss()
+    {
+        Logger.LogDebug("Error display dismissed");
+        await OnDismiss.InvokeAsync();
+    }
+}
