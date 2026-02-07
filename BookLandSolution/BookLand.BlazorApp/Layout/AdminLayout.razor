@@ -35,9 +35,11 @@
             <HeaderAdmin />
 
             <div class="page-content bg-white">
-
-                @Body
-
+                <div class="container-fluid">
+                    <div class="row">
+                        @Body
+                    </div>
+                </div>
             </div>
 
             <!-- Footer -->
@@ -62,7 +64,7 @@
     /// - app.css for admin styling
     /// - Toastr for notifications
     /// - jQuery (required by Bootstrap and toastr)
-    /// 
+    ///
     /// The AssetLoaderService ensures that:
     /// - Previous layout assets are cleared
     /// - Bootstrap instances are cleaned up
@@ -72,7 +74,7 @@
     {
         // Load admin-specific assets
         //await AssetLoader.SwitchLayoutAssetsAsync("Admin");
-        
+
         // Uncomment to load additional page-specific scripts:
         // await AssetLoader.LoadScriptsAsync("js/special-page.js");
     }

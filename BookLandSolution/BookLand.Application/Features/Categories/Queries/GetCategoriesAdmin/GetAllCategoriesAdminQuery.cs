@@ -2,39 +2,41 @@ using BookLand.Application.Interfaces.Common;
 
 namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin
 {
-    public record CategoryResponse(
+    public record CategoryListAdminDto(
         int Id,
         string Name,
         string Slug,
         int? ParentId,
+        // string? ParentName,
         bool IsActive,
         int SortOrder
     );
 
-    public record GetCategoriesAdminQuery : IRequest<IResponseWrapper<List<CategoryResponse>>>;
+    public record GetAllCategoriesAdminQuery : IRequest<IResponseWrapper<List<CategoryListAdminDto>>>;
 
-    public class GetCategoriesAdminQueryHandler(IApplicationDbContext applicationDbContext)
-        : IRequestHandler<GetCategoriesAdminQuery, IResponseWrapper<List<CategoryResponse>>>
+    public class GetAllCategoriesAdminQueryHandler(IApplicationDbContext applicationDbContext)
+        : IRequestHandler<GetAllCategoriesAdminQuery, IResponseWrapper<List<CategoryListAdminDto>>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
 
-        public async ValueTask<IResponseWrapper<List<CategoryResponse>>> Handle(GetCategoriesAdminQuery request, CancellationToken ct)
+        public async ValueTask<IResponseWrapper<List<CategoryListAdminDto>>> Handle(GetAllCategoriesAdminQuery request, CancellationToken ct)
         {
             var categories = await _applicationDbContext.Categories
                 .AsNoTracking()
                 .OrderBy(c => c.SortOrder)
                 .ThenBy(c => c.Name)
-                .Select(c => new CategoryResponse(
+                .Select(c => new CategoryListAdminDto(
                     c.Id,
                     c.Name,
                     c.Slug,
                     c.ParentId,
+                    //c.Parent != null ? c.Parent.Name : null,
                     c.IsActive,
                     c.SortOrder
                 ))
                 .ToListAsync(ct);
 
-            return ResponseWrapper<List<CategoryResponse>>.Success(categories);
+            return ResponseWrapper<List<CategoryListAdminDto>>.Success(categories);
         }
     }
 }

@@ -37,11 +37,11 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
                 .IsRequired()
                 .HasDefaultValue(0);
 
-            // Self-relation
-            builder.HasOne(x => x.Parent)
-                .WithMany()
-                .HasForeignKey(x => x.ParentId)
-                .OnDelete(DeleteBehavior.NoAction);
+            // Self-relation Configuration
+            builder.HasOne(x => x.Parent)           // One Category has one Parent
+                .WithMany(x => x.Children)          // One Parent has many Children
+                .HasForeignKey(x => x.ParentId)     // Foreign Key property
+                .OnDelete(DeleteBehavior.NoAction); // Prevent cascade loops
         }
     }
 }

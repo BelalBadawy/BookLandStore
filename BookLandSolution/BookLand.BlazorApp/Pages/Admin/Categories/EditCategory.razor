@@ -1,0 +1,226 @@
+@page "/admin/categories/edit/{Id:int}"
+@layout AdminLayout
+@using BlazorApp.Models.Categories
+@using BlazorApp.Services
+@using global::BlazorApp.Services
+@using global::BlazorApp.Services.Repositories
+@inject ICategoryRepository CategoryRepository
+@inject NavigationManager Navigation
+@inject AssetLoaderService AssetLoader
+@inject ILoggingService Logger
+@inject IJSRuntime JSRuntime
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square"></i> Edit Category
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (isLoading)
+                    {
+                        <div class="text-center py-5">
+                            <span class="spinner-border text-primary" role="status"></span>
+                            <p class="mt-2">Loading category details...</p>
+                        </div>
+                    }
+                    else if (category == null)
+                    {
+                         <div class="text-center py-5">
+                            <i class="bi bi-exclamation-circle display-1 text-warning"></i>
+                            <p class="mt-3 text-muted">Category not found.</p>
+                             <button class="btn btn-outline-secondary" @onclick="HandleCancel">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <EditForm Model="@category" OnValidSubmit="HandleValidSubmit">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                                <InputText id="name" class="form-control" @bind-Value="category.Name" placeholder="Enter category name" />
+                                <ValidationMessage For="@(() => category.Name)" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="slug" class="form-label">Slug</label>
+                                <InputText id="slug" class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
+                                <ValidationMessage For="@(() => category.Slug)" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="parentCategory" class="form-label">Parent Category</label>
+                                <InputSelect id="parentCategory" class="form-select" @bind-Value="category.ParentCategoryId">
+                                    <option value="">-- None (Top Level) --</option>
+                                    @if (parentCategories != null)
+                                    {
+                                        foreach (var cat in parentCategories)
+                                        {
+                                            <!-- Prevent selecting self as parent -->
+                                            @if (cat.Id != Id)
+                                            {
+                                                <option value="@cat.Id">@cat.Name</option>
+                                            }
+                                        }
+                                    }
+                                </InputSelect>
+                                <small class="form-text text-muted">Optional: Select to make this a sub-category</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="sortOrder" class="form-label">Sort Order</label>
+                                <InputNumber id="sortOrder" class="form-control" @bind-Value="category.SortOrder" />
+                                <ValidationMessage For="@(() => category.SortOrder)" />
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <InputCheckbox id="isActive" class="form-check-input" @bind-Value="category.IsActive" />
+                                    <label class="form-check-label" for="isActive">Is Active</label>
+                                </div>
+                                <small class="form-text text-muted">Inactive categories will not be displayed in the store</small>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Update and save changes to this category">
+                                    @if (isSubmitting)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        <span>Updating...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-save"></i>
+                                        <span>Update Category</span>
+                                    }
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" @onclick="HandleCancel" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Discard changes and return to the category list">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </div>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private UpdateCategoryDto? category;
+    private List<CategoryLookupModel>? parentCategories;
+    private bool isLoading = true;
+    private bool isSubmitting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var tasks = new List<Task>
+            {
+                LoadCategoryAsync(),
+                LoadParentCategoriesAsync()
+            };
+            await Task.WhenAll(tasks);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading category data");
+            await AssetLoader.ShowErrorAsync("An error occurred loading data.");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadCategoryAsync()
+    {
+        var response = await CategoryRepository.GetByIdAsync(Id);
+        if (response.IsSuccessful && response.Data != null)
+        {
+            var c = response.Data;
+            category = new UpdateCategoryDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Slug = c.Slug,
+                ParentCategoryId = c.ParentCategoryId,
+                SortOrder = c.SortOrder,
+                IsActive = c.IsActive
+            };
+        }
+        else
+        {
+            var msg = response.Message ?? "Failed to load category.";
+            await AssetLoader.ShowErrorAsync(msg);
+        }
+    }
+
+    private async Task LoadParentCategoriesAsync()
+    {
+        var response = await CategoryRepository.GetForListAsync();
+        if (response.IsSuccessful)
+        {
+            parentCategories = response.Data;
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (category == null) return;
+
+        isSubmitting = true;
+
+        try
+        {
+            var response = await CategoryRepository.UpdateAsync(category);
+            if (response.IsSuccessful)
+            {
+                await AssetLoader.ShowSuccessAsync("Category updated successfully!");
+                await Task.Delay(500); 
+                Navigation.NavigateTo("/admin/categories");
+            }
+            else
+            {
+                var msg = response.Message ?? "Failed to update category.";
+                await AssetLoader.ShowErrorAsync(msg);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating category");
+            await AssetLoader.ShowErrorAsync("An error occurred while updating the category.");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void HandleCancel()
+    {
+        Navigation.NavigateTo("/admin/categories");
+    }
+}

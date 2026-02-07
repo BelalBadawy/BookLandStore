@@ -11,17 +11,17 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesFrontend
         int SortOrder
     );
 
-    public class GetCategoriesFrontendPagedQuery : IRequest<IResponseWrapper<PagedResult<CategoryResponse>>>, IValidateMe
+    public class GetCategoriesPagedQuery : IRequest<IResponseWrapper<PagedResult<CategoryResponse>>>, IValidateMe
     {
         public PagedFilterRequest PagedFilterRequest { get; set; } = new();
     }
 
-    public class GetCategoriesFrontendPagedQueryHandler(IApplicationDbContext applicationDbContext)
-        : IRequestHandler<GetCategoriesFrontendPagedQuery, IResponseWrapper<PagedResult<CategoryResponse>>>
+    public class GetCategoriesPagedQueryHandler(IApplicationDbContext applicationDbContext)
+        : IRequestHandler<GetCategoriesPagedQuery, IResponseWrapper<PagedResult<CategoryResponse>>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
 
-        public async ValueTask<IResponseWrapper<PagedResult<CategoryResponse>>> Handle(GetCategoriesFrontendPagedQuery request, CancellationToken ct)
+        public async ValueTask<IResponseWrapper<PagedResult<CategoryResponse>>> Handle(GetCategoriesPagedQuery request, CancellationToken ct)
         {
             var pagedFilter = request.PagedFilterRequest;
             var categoriesQuery = _applicationDbContext.Categories

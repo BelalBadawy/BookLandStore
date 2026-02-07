@@ -1,0 +1,162 @@
+@page "/admin/categories/create"
+@layout AdminLayout
+@using BlazorApp.Models.Categories
+@using BlazorApp.Services
+@using global::BlazorApp.Services
+@using global::BlazorApp.Services.Repositories
+@inject ICategoryRepository CategoryRepository
+@inject NavigationManager Navigation
+@inject AssetLoaderService AssetLoader
+@inject ILoggingService Logger
+@inject IJSRuntime JSRuntime
+
+<section class="content-inner shop-account">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-6 mb-4">
+            <div class="login-area">
+                <EditForm Model="@category" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                  
+
+                    <h4 class="text-secondary">
+                        <i class="bi bi-plus-circle"></i> Create New Category
+                    </h4>
+                    <p class="font-weight-600">Enter the details below to add a new category to the store.</p>
+
+                    <div class="mb-4">
+                        <label class="label-title">Name <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="category.Name" placeholder="Enter category name" />
+                        <ValidationMessage For="@(() => category.Name)" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-title">Slug  <span class="text-danger">*</span></label>
+                        <InputText class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
+                        <ValidationMessage For="@(() => category.Slug)" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-title">Parent Category</label>
+                        <InputSelect class="form-select" @bind-Value="category.ParentCategoryId">
+                            <option value="">-- None (Top Level) --</option>
+                            @if (parentCategories != null)
+                            {
+                                foreach (var cat in parentCategories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                            }
+                        </InputSelect>
+                        <small class="text-muted">Optional: Select to create a sub-category</small>
+                        <ValidationMessage For="@(() => category.ParentCategoryId)" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-title">Sort Order</label>
+                        <InputNumber class="form-control" @bind-Value="category.SortOrder" />
+                        <ValidationMessage For="@(() => category.SortOrder)" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-title">Status</label>
+                        <div class="form-check form-switch">
+                            <InputCheckbox id="isActive" class="form-check-input" @bind-Value="category.IsActive" />
+                            <label class="form-check-label" for="isActive">Is Active</label>
+                        </div>
+                        <small class="text-muted">Inactive categories will not be displayed in the store</small>
+                    </div>
+
+                    <div class="text-left">
+                        <button type="submit" class="btn btn-primary btnhover w-100 me-2" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Create and save this new category">
+                            @if (isSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                <span>Creating...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-save"></i>
+                                <span>Create Category</span>
+                            }
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary w-100 mt-2" @onclick="HandleCancel" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Cancel and return to the category list">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@code {
+    private CategoryDto category = new();
+    private List<CategoryLookupModel>? parentCategories;
+    private bool isSubmitting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadParentCategoriesAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+    }
+
+    private async Task LoadParentCategoriesAsync()
+    {
+        try
+        {
+            var response = await CategoryRepository.GetForListAsync();
+            if (response.IsSuccessful)
+            {
+                parentCategories = response.Data;
+            }
+            else
+            {
+                Logger.LogWarning("Failed to load parent categories: {Message}", response.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading parent categories");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+
+        try
+        {
+            var response = await CategoryRepository.CreateAsync(category);
+            if (response.IsSuccessful)
+            {
+                await AssetLoader.ShowSuccessAsync("Category created successfully!");
+                await Task.Delay(500); // Allow toast to show
+                Navigation.NavigateTo("/admin/categories");
+            }
+            else
+            {
+                var msg = response.Message ?? "Failed to create category.";
+                await AssetLoader.ShowErrorAsync(msg);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating category");
+            await AssetLoader.ShowErrorAsync("An error occurred while creating the category.");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void HandleCancel()
+    {
+        Navigation.NavigateTo("/admin/categories");
+    }
+}

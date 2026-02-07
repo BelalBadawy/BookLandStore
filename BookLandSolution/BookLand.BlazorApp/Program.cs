@@ -69,7 +69,7 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 //builder.Services.AddScoped<BlazorApp.Services.Repositories.IMenuRepository, BlazorApp.Services.Repositories.MenuRepository>();
 //builder.Services.AddScoped<BlazorApp.Services.Repositories.IBannerRepository, BlazorApp.Services.Repositories.BannerRepository>();
 //builder.Services.AddScoped<BlazorApp.Services.Repositories.IProductRepository, BlazorApp.Services.Repositories.ProductRepository>();
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.ICategoryRepository, BlazorApp.Services.Repositories.CategoryRepository>();
+builder.Services.AddScoped<BlazorApp.Services.Repositories.ICategoryRepository, BlazorApp.Services.Repositories.CategoryRepository>();
 //builder.Services.AddScoped<BlazorApp.Services.Repositories.ITagRepository, BlazorApp.Services.Repositories.TagRepository>();
 //builder.Services.AddScoped<BlazorApp.Services.Repositories.IAttributeRepository, BlazorApp.Services.Repositories.AttributeRepository>();
 
