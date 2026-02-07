@@ -3,7 +3,7 @@ using BookLand.Application.Interfaces.Common;
 
 namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged
 {
-    public record CategoryResponse(
+    public record CategoryAdminResponse(
         int Id,
         string Name,
         string Slug,
@@ -12,17 +12,17 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
         int SortOrder
     );
 
-    public class GetCategoriesAdminPagedQuery : IRequest<IResponseWrapper<PagedResult<CategoryResponse>>>, IValidateMe
+    public class GetCategoriesPagedAdminQuery : IRequest<IResponseWrapper<PagedResult<CategoryAdminResponse>>>, IValidateMe
     {
         public PagedFilterRequest PagedFilterRequest { get; set; } = new();
     }
 
     public class GetCategoriesAdminPagedQueryHandler(IApplicationDbContext applicationDbContext)
-        : IRequestHandler<GetCategoriesAdminPagedQuery, IResponseWrapper<PagedResult<CategoryResponse>>>
+        : IRequestHandler<GetCategoriesPagedAdminQuery, IResponseWrapper<PagedResult<CategoryAdminResponse>>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
 
-        public async ValueTask<IResponseWrapper<PagedResult<CategoryResponse>>> Handle(GetCategoriesAdminPagedQuery request, CancellationToken ct)
+        public async ValueTask<IResponseWrapper<PagedResult<CategoryAdminResponse>>> Handle(GetCategoriesPagedAdminQuery request, CancellationToken ct)
         {
             var pagedFilter = request.PagedFilterRequest;
             var categoriesQuery = _applicationDbContext.Categories.AsNoTracking();
@@ -67,7 +67,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
             var categories = await categoriesQuery
                 .Skip((pagedFilter.PageNumber - 1) * pagedFilter.PageSize)
                 .Take(pagedFilter.PageSize)
-                .Select(c => new CategoryResponse(
+                .Select(c => new CategoryAdminResponse(
                     c.Id,
                     c.Name,
                     c.Slug,
@@ -77,13 +77,13 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
                 ))
                 .ToListAsync(ct);
 
-            var pagedResult = PagedResult<CategoryResponse>.Create(
+            var pagedResult = PagedResult<CategoryAdminResponse>.Create(
                 categories,
                 totalCount,
                 pagedFilter.PageNumber,
                 pagedFilter.PageSize);
 
-            return ResponseWrapper<PagedResult<CategoryResponse>>.Success(pagedResult);
+            return ResponseWrapper<PagedResult<CategoryAdminResponse>>.Success(pagedResult);
         }
     }
 }

@@ -2,9 +2,9 @@ using BookLand.Application.Dtos.Pagination;
 
 namespace BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged
 {
-    public class GetCategoriesFrontendPagedQueryValidator : AbstractValidator<GetCategoriesFrontendPagedQuery>
+    public class GetCategoriesPagedQueryValidator : AbstractValidator<GetCategoriesPagedQuery>
     {
-        public GetCategoriesFrontendPagedQueryValidator()
+        public GetCategoriesPagedQueryValidator()
         {
             RuleFor(x => x.PagedFilterRequest)
                 .SetValidator(new PagedFilterValidator());

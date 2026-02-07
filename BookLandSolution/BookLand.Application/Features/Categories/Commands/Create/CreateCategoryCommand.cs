@@ -8,7 +8,7 @@ namespace BookLand.Application.Features.Categories.Commands.Create
         int? ParentId,
         bool IsActive,
         int SortOrder
-    ) : IRequest<IResponseWrapper>, IValidateMe;
+    ) : IRequest<IResponseWrapper<int>>, IValidateMe;
 
     public class CreateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
        : IRequestHandler<CreateCategoryCommand, IResponseWrapper>
@@ -39,7 +39,7 @@ namespace BookLand.Application.Features.Categories.Commands.Create
                 _cacheService.Remove(key);
             }
 
-            return ResponseWrapper.Success("Category created successfully.");
+            return ResponseWrapper<int>.Success(category.Id, "Category created successfully.");
         }
     }
 }

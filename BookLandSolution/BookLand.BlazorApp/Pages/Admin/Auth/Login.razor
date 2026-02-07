@@ -84,6 +84,19 @@
     private bool isLoading = false;
 
     /// <summary>
+    /// Checks if user is already authenticated when page loads.
+    /// If authenticated, redirects to home page.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    /// <summary>
     /// Handles the login form submission.
     /// </summary>
     /// <remarks>

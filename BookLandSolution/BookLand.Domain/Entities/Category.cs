@@ -24,10 +24,19 @@ namespace BookLand.Domain.Entities
         /// </summary>
         public int? ParentId { get; set; }
 
+        // ---------------------------------------------------------
+        // NAVIGATION PROPERTIES
+        // ---------------------------------------------------------
+
         /// <summary>
         /// Parent category navigation property.
         /// </summary>
         public virtual Category? Parent { get; set; }
+
+        /// <summary>
+        /// Collection of child categories (Inverse Navigation).
+        /// </summary>
+        public virtual ICollection<Category> Children { get; set; } = new HashSet<Category>();
 
         /// <summary>
         /// Indicates if the category is active.

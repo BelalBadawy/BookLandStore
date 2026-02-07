@@ -1,14 +1,14 @@
-
-using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged;
-using BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged;
-using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontend;
-using BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin;
+using BookLand.API.Extensions;
 using BookLand.Application.Features.Categories.Commands.Create;
-using BookLand.Application.Features.Categories.Commands.Update;
 using BookLand.Application.Features.Categories.Commands.Delete;
+using BookLand.Application.Features.Categories.Commands.Update;
 using BookLand.Application.Features.Categories.Queries.GetAllCategories;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged;
 using BookLand.Application.Features.Categories.Queries.GetCategoryById;
-using BookLand.Application.Dtos.Pagination;
+using BookLand.Domain.Events.Category;
+using BookLand.Infrastructure.Identity.Permissions;
 
 namespace BookLand.API.Endpoints;
 
@@ -21,23 +21,23 @@ public static class CategoryEndpoints
 
         group.MapGet("/", async (ISender sender) =>
         {
-            var response = await sender.Send(new GetCategoriesFrontendQuery());
+            var response = await sender.Send(new GetAllCategoriesQuery());
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<List<BookLand.Application.Features.Categories.Queries.GetCategoriesFrontend.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<List<CategoryListDto>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
         group.MapGet("/admin", async (ISender sender) =>
         {
-            var response = await sender.Send(new GetCategoriesAdminQuery());
+            var response = await sender.Send(new GetAllCategoriesAdminQuery());
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Read))
-          .Produces<IResponseWrapper<List<BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<List<CategoryListAdminDto>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
-        group.MapGet("/paged/frontend", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
+        group.MapGet("/paged", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
         {
-            var response = await sender.Send(new GetCategoriesFrontendPagedQuery { PagedFilterRequest = request });
+            var response = await sender.Send(new GetCategoriesPagedQuery { PagedFilterRequest = request });
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
           .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged.CategoryResponse>>>(StatusCodes.Status200OK)
@@ -45,10 +45,10 @@ public static class CategoryEndpoints
 
         group.MapGet("/paged/admin", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
         {
-            var response = await sender.Send(new GetCategoriesAdminPagedQuery { PagedFilterRequest = request });
+            var response = await sender.Send(new GetCategoriesPagedAdminQuery { PagedFilterRequest = request });
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Read))
-          .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged.CategoryAdminResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
 
@@ -57,8 +57,22 @@ public static class CategoryEndpoints
             var response = await sender.Send(new GetCategoryByIdQuery(id));
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<BookLand.Application.Features.Categories.Queries.CategoryResponse>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<CategoryDto>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
+
+        group.MapGet("{id:int}/admin", async (int id, ISender sender) =>
+        {
+            var response = await sender.Send(new GetCategoryByIdAdminQuery(id));
+            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+        }).RequirePermissions(
+                                PermissionOperator.Any,
+                                AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Create),
+                                AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Update)
+                            )
+          .Produces<IResponseWrapper<CategoryAdminDto>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
+
+
         // Note: MenuEndpoints.cs GetById used RequireAuthorization. I'm making it public as categories are usually public. 
         // Strict pattern: Menu GetById was Protected.
         // However, Categories are often public for viewing products.
@@ -81,26 +95,50 @@ public static class CategoryEndpoints
         // Pattern: Get By Id is protected. Get All (by type) is anonymous. 
         // I will follow strictly.
 
-        group.MapPost("/", async (CreateCategoryCommand request, ISender sender) =>
+        group.MapPost("/", async (CreateCategoryCommand request, ISender sender, IMediator mediator) =>
         {
             var response = await sender.Send(request);
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            if (response.IsSuccessful)
+            {
+                // Fire-and-forget for the notification publishing
+                _ = Task.Run(() => mediator.Publish(new CategoryCreatedEvent(response.Data)));
+
+                Results.Ok(response);
+            }
+
+            Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Create))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
-        group.MapPut("/", async (UpdateCategoryCommand request, ISender sender) =>
+        group.MapPut("/", async (UpdateCategoryCommand request, ISender sender, IMediator mediator) =>
         {
             var response = await sender.Send(request);
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+
+            if (response.IsSuccessful)
+            {
+                // Fire-and-forget for the notification publishing
+                _ = Task.Run(() => mediator.Publish(new CategoryUpdatedEvent(request.Id)));
+                Results.Ok(response);
+            }
+
+            Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Update))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
-        group.MapDelete("{id:int}", async (int id, ISender sender) =>
+        group.MapDelete("{id:int}", async (int id, ISender sender, IMediator mediator) =>
         {
             var response = await sender.Send(new DeleteCategoryCommand(id));
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+
+            if (response.IsSuccessful)
+            {
+                // Fire-and-forget for the notification publishing
+                _ = Task.Run(() => mediator.Publish(new CategoryUpdatedEvent(id)));
+                Results.Ok(response);
+            }
+
+            Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Delete))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
