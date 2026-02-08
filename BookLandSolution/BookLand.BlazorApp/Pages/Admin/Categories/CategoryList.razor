@@ -3,6 +3,7 @@
 @using BlazorApp.Models.Categories
 @using BlazorApp.Models.Pagination
 @using BlazorApp.Services
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using global::BlazorApp.Services
 @using global::BlazorApp.Services.Repositories
@@ -11,9 +12,10 @@
 @inject AssetLoaderService AssetLoader
 @inject ILoggingService Logger
 @inject IJSRuntime JSRuntime
+@inject AuthenticationStateProvider AuthStateProvider
 
 @*
-    Category List Page - switched to server-side pagination
+    Category List Page
 *@
 <section class="content-inner shop-account">
     <div class="row justify-content-center">
@@ -22,9 +24,9 @@
                 <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center">
                         <h3><i class="bi bi-tags"></i> Category Management</h3>
-                        <a href="/admin/categories/create" class="btn btn-primary" data-bs-toggle="tooltip" title="Create a new product category">
+                        <NavLink href="/admin/categories/create" class="btn btn-primary" data-bs-toggle="tooltip" title="Create a new product category">
                             <i class="bi bi-plus-circle"></i> Create New Category
-                        </a>
+                        </NavLink>
                     </div>
                 </div>
             </div>
@@ -65,6 +67,7 @@
                 <div class="col-12">
                     <div class="card shadow-sm">
                         <div class="card-body">
+
                             @if (isLoading && !isInitialized)
                             {
                                 <div class="text-center py-5">
@@ -75,59 +78,69 @@
                                 </div>
                             }
 
-                            <div style="display: @(items.Count > 0 ? "block" : "none")">
-                                <QuickGrid @ref="grid" TItem="CategoryResponse" ItemsProvider="@providerDelegate" Pagination="@pagination" Class="table table-hover table-striped">
-                                    <PropertyColumn Property="@(c => c.Name)" Sortable="true" Title="Name" />
-                                    <PropertyColumn Property="@(c => c.Slug)" Sortable="true" Title="Slug" />
-                                    <PropertyColumn Property="@(c => c.SortOrder)" Sortable="true" Title="Sort Order" Class="text-center" />
+                            @if (!isInitialized || items.Count > 0)
+                            {
+                                <div class="table-responsive">
+                                    <!-- CHANGE: Added 'table-bordered' for better visual separation -->
+                                    <QuickGrid @ref="grid" TItem="CategoryPagedAdminResponseDto" ItemsProvider="@providerDelegate" Pagination="@pagination" Class="table table-hover table-striped align-middle table-bordered ">
+                                        <PropertyColumn Property="@(c => c.Name)" Sortable="true" Title="Name" />
+                                        <PropertyColumn Property="@(c => c.Slug)" Sortable="true" Title="Slug" />
+                                        <PropertyColumn Property="@(c => c.SortOrder)" Sortable="true" Title="Sort Order" Class="text-center" />
 
-                                    <TemplateColumn Title="Active" Class="text-center">
-                                        @if (context.IsActive)
-                                        {
-                                            <span class="badge bg-success">Active</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">Inactive</span>
-                                        }
-                                    </TemplateColumn>
+                                        <TemplateColumn Title="Active" Class="text-center">
+                                            @if (context.IsActive)
+                                            {
+                                                <span class="badge bg-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            }
+                                        </TemplateColumn>
 
-                                    <TemplateColumn Title="Parent Category">
-                                        @if (context.ParentCategoryId.HasValue)
-                                        {
-                                            <span>@(context.ParentCategoryId)</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">-</span>
-                                        }
-                                    </TemplateColumn>
+                                        <TemplateColumn Title="Parent Category">
+                                            @if (context.ParentId.HasValue)
+                                            {
+                                                <span>@(context.ParentId)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </TemplateColumn>
 
-                                    <TemplateColumn Title="Actions" Class="text-center">
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <a href="/admin/categories/edit/@context.Id" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="Edit category details">
-                                                <i class="bi bi-pencil"></i>
-                                            </a>
-                                            <button class="btn btn-outline-danger" @onclick="() => DeleteCategoryAsync(context.Id, context.Name)" data-bs-toggle="tooltip" title="Delete this category">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </TemplateColumn>
-                                </QuickGrid>
+                                        <TemplateColumn Title="Actions" Class="text-center">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                @if (canUpdate)
+                                                {
+                                                    <button class="btn btn-outline-primary" @onclick="() => EditCategory(context.Id)" data-bs-toggle="tooltip" title="Edit category details">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                }
+                                                @if (canDelete)
+                                                {
+                                                    <button class="btn btn-outline-danger" @onclick="() => DeleteCategoryAsync(context.Id, context.Name)" data-bs-toggle="tooltip" title="Delete this category">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </TemplateColumn>
+                                    </QuickGrid>
+                                </div>
 
-                                <div class="mt-3">
+                                <div class="admin-pagination d-flex justify-content-center mt-3">
                                     <Paginator State="@pagination" />
                                 </div>
-                            </div>
+                            }
 
                             @if (isInitialized && items.Count == 0 && !isLoading)
                             {
                                 <div class="text-center py-5">
                                     <i class="bi bi-inbox display-1 text-muted"></i>
                                     <p class="mt-3 text-muted">No categories found.</p>
-                                    <a href="/admin/categories/create" class="btn btn-primary mt-2">
+                                    <NavLink href="/admin/categories/create" class="btn btn-primary mt-2">
                                         <i class="bi bi-plus-circle"></i> Create Category
-                                    </a>
+                                    </NavLink>
                                 </div>
                             }
                         </div>
@@ -139,37 +152,63 @@
 </section>
 
 @code {
-    // server-side items
-    private List<CategoryResponse> items = new();
+    private List<CategoryPagedAdminResponseDto> items = new();
     private int totalCount = 0;
     private bool isInitialized = false;
+    private bool shouldInitTooltips = false;
 
-    private QuickGrid<CategoryResponse>? grid;
+    private QuickGrid<CategoryPagedAdminResponseDto>? grid;
     private PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
     private bool isLoading = false;
     private string searchTerm = "";
     private string filterActive = "";
 
-    protected override Task OnInitializedAsync()
+    private bool canUpdate = false;
+    private bool canDelete = false;
+
+    protected override async Task OnInitializedAsync()
     {
-        // QuickGrid will call the ItemsProvider; nothing to do here
-        // initialize provider delegate to help the Razor compiler infer types
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (!user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Read"))
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to view Categories.");
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        canUpdate = user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Update");
+        canDelete = user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Delete");
+
         providerDelegate = (req) => categoryProvider(req);
-        return Task.CompletedTask;
     }
 
-    private GridItemsProvider<CategoryResponse>? providerDelegate;
-
+    private GridItemsProvider<CategoryPagedAdminResponseDto>? providerDelegate;
     private CancellationTokenSource? searchCts;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+        if (shouldInitTooltips)
+        {
+            try
+            {
+                await Task.Delay(50);
+                await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error initializing tooltips");
+            }
+            finally
+            {
+                shouldInitTooltips = false;
+            }
+        }
     }
 
     private async Task OnFiltersChanged()
     {
-        // For search term, we use a simple debounce
         searchCts?.Cancel();
         searchCts = new CancellationTokenSource();
         var token = searchCts.Token;
@@ -188,14 +227,13 @@
         }
     }
 
-    private async ValueTask<GridItemsProviderResult<CategoryResponse>> categoryProvider(GridItemsProviderRequest<CategoryResponse> request)
+    private async ValueTask<GridItemsProviderResult<CategoryPagedAdminResponseDto>> categoryProvider(GridItemsProviderRequest<CategoryPagedAdminResponseDto> request)
     {
         isLoading = true;
         StateHasChanged();
 
         try
         {
-            // handle numeric types safely (Count/StartIndex may be byte/int depending on QuickGrid version)
             var safeCount = Math.Max(1, Convert.ToInt32(request.Count));
             var startIndex = Convert.ToInt32(request.StartIndex);
             var pageNumber = (startIndex / safeCount) + 1;
@@ -210,17 +248,18 @@
                 IsActive = string.IsNullOrEmpty(filterActive) ? null : (bool?)(filterActive == "true")
             };
 
-            var response = await CategoryRepository.GetCategoriesPagedAsync(pagedRequest);
+            var response = await CategoryRepository.GetCategoriesPagedAdminAsync(pagedRequest);
 
             if (response.IsSuccessful && response.Data != null)
             {
                 items = response.Data.Data;
                 totalCount = response.Data.TotalCount;
                 isInitialized = true;
+                shouldInitTooltips = true;
                 return GridItemsProviderResult.From(items, totalCount);
             }
 
-            items = new List<CategoryResponse>();
+            items = new List<CategoryPagedAdminResponseDto>();
             totalCount = 0;
             isInitialized = true;
             return GridItemsProviderResult.From(items, 0);
@@ -228,7 +267,7 @@
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error fetching paged categories");
-            items = new List<CategoryResponse>();
+            items = new List<CategoryPagedAdminResponseDto>();
             totalCount = 0;
             return GridItemsProviderResult.From(items, 0);
         }
@@ -241,6 +280,12 @@
 
     private async Task DeleteCategoryAsync(int id, string name)
     {
+        if (!canDelete)
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to delete category.");
+            return;
+        }
+
         var confirmed = await AssetLoader.ShowConfirmAsync(
             "Delete Category?",
             $"Are you sure you want to delete '{name}'? This action cannot be undone.",
@@ -254,14 +299,28 @@
         if (response.IsSuccessful)
         {
             await AssetLoader.ShowSuccessAsync("Category deleted successfully.");
-            // trigger grid reload
-            items.Clear();
-            totalCount = 0;
-            await InvokeAsync(StateHasChanged);
+            if (grid != null)
+            {
+                await grid.RefreshDataAsync();
+            }
         }
         else
         {
             await AssetLoader.ShowErrorAsync(response.Message ?? "Failed to delete category.");
         }
     }
+
+    private async Task EditCategory(int categoryId)
+    {
+        if (canUpdate)
+        {
+            Logger.LogInformation("Navigating to edit category: {categoryId}", categoryId);
+            Navigation.NavigateTo($"/admin/categories/edit/{categoryId}");
+        }
+        else
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to edit category.");
+        }
+    }
 }
+

@@ -11,21 +11,21 @@ namespace BookLand.Application.Features.Categories.Commands.Create
     ) : IRequest<IResponseWrapper<int>>, IValidateMe;
 
     public class CreateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
-       : IRequestHandler<CreateCategoryCommand, IResponseWrapper>
+       : IRequestHandler<CreateCategoryCommand, IResponseWrapper<int>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
         private readonly ICacheService _cacheService = cacheService;
 
-        public async ValueTask<IResponseWrapper> Handle(CreateCategoryCommand request, CancellationToken ct)
+        public async ValueTask<IResponseWrapper<int>> Handle(CreateCategoryCommand request, CancellationToken ct)
         {
             if (await _applicationDbContext.Categories.AnyAsync(o => o.Name.ToUpper() == request.Name.Trim().ToUpper(), ct))
             {
-                return ResponseWrapper.Fail("Category with this name already exists.");
+                return ResponseWrapper<int>.Fail("Category with this name already exists.");
             }
 
             if (await _applicationDbContext.Categories.AnyAsync(o => o.Slug.ToUpper() == request.Slug.Trim().ToUpper(), ct))
             {
-                return ResponseWrapper.Fail("Category with this slug already exists.");
+                return ResponseWrapper<int>.Fail("Category with this slug already exists.");
             }
 
             // Map to entity

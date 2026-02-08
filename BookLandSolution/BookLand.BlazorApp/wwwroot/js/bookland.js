@@ -4,6 +4,33 @@
 /**
 Core script to handle the entire theme and core functions
 **/
+
+window.initializeTooltip = function () {
+    if (typeof tippy !== 'undefined') {
+        tippy("[data-tippy-content]");
+    }
+};
+
+
+window.initializeBootstrapTooltips = function () {
+    console.log('Initializing Bootstrap tooltips...');
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        // Dispose existing tooltips first to avoid duplicates/orphans
+        var existingTooltips = document.querySelectorAll('.tooltip');
+        existingTooltips.forEach(function (t) { t.remove(); });
+
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            // Clean up existing instance if any
+            var existing = bootstrap.Tooltip.getInstance(tooltipTriggerEl);
+            if (existing) existing.dispose();
+
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+};
+
+
 var Bookland = function () {
     /* Search Bar ============ */
     siteUrl = '';

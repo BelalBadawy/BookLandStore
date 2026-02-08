@@ -23,19 +23,19 @@ namespace BlazorApp.Services.Repositories
             _logger = logger;
         }
 
-        public async Task<ApiResponse<List<CategoryResponse>>> GetAllAsync(bool? isActive = null)
+        public async Task<ApiResponse<List<CategoryListDto>>> GetAllAsync()
         {
-            string cacheKey = $"{CacheKeyPrefix}{(isActive.HasValue ? isActive.Value.ToString() : "all")}";
+            string cacheKey = $"{CacheKeyPrefix}{"all"}";
 
-            if (_cache.TryGetValue(cacheKey, out ApiResponse<List<CategoryResponse>>? cachedResponse) && cachedResponse != null)
+            if (_cache.TryGetValue(cacheKey, out ApiResponse<List<CategoryListDto>>? cachedResponse) && cachedResponse != null)
             {
                 _logger.LogDebug("Cache HIT for category list: {Key}", cacheKey);
                 return cachedResponse;
             }
 
             _logger.LogInformation("Cache MISS for category list: {Key}. Fetching from API...", cacheKey);
-            var url = isActive.HasValue ? $"v1/categories?isActive={isActive.Value}" : "v1/categories";
-            var response = await _apiClient.GetAsync<List<CategoryResponse>>(url);
+            var url = "v1/categories";
+            var response = await _apiClient.GetAsync<List<CategoryListDto>>(url);
 
             if (response.IsSuccessful)
             {
@@ -45,10 +45,37 @@ namespace BlazorApp.Services.Repositories
             return response;
         }
 
-        public async Task<ApiResponse<CategoryResponse>> GetByIdAsync(int id)
+        public async Task<ApiResponse<List<CategoryListAdminDto>>> GetAllAdminAsync()
+        {
+            string cacheKey = $"{CacheKeyPrefix}{"admin_all"}";
+
+            if (_cache.TryGetValue(cacheKey, out ApiResponse<List<CategoryListAdminDto>>? cachedResponse) && cachedResponse != null)
+            {
+                _logger.LogDebug("Cache HIT for category list Admin: {Key}", cacheKey);
+                return cachedResponse;
+            }
+
+            _logger.LogInformation("Cache MISS for category list Admin: {Key}. Fetching from API...", cacheKey);
+            var url = "v1/categories/admin";
+            var response = await _apiClient.GetAsync<List<CategoryListAdminDto>>(url);
+
+            if (response.IsSuccessful)
+            {
+                _cache.Set(cacheKey, response, _cacheExpiration);
+            }
+
+            return response;
+        }
+
+        public async Task<ApiResponse<CategoryByIdDto>> GetByIdAsync(int id)
         {
             _logger.LogDebug("Fetching category details for ID: {Id}", id);
-            return await _apiClient.GetAsync<CategoryResponse>($"v1/categories/{id}");
+            return await _apiClient.GetAsync<CategoryByIdDto>($"v1/categories/{id}");
+        }
+        public async Task<ApiResponse<CategoryByIdAdminDto>> GetByIdAdminAsync(int id)
+        {
+            _logger.LogDebug("Fetching category details for ID: {Id}", id);
+            return await _apiClient.GetAsync<CategoryByIdAdminDto>($"v1/categories/{id}/admin");
         }
 
         public async Task<ApiResponse<List<CategoryLookupModel>>> GetForListAsync()
@@ -109,7 +136,7 @@ namespace BlazorApp.Services.Repositories
             return response;
         }
 
-        public async Task<ApiResponse<PagedResult<CategoryResponse>>> GetCategoriesPagedAsync(PagedFilterRequest request)
+        public async Task<ApiResponse<PagedResult<CategoryPagedResponseDto>>> GetCategoriesPagedAsync(PagedFilterRequest request)
         {
             // Build query string from request
             var qs = new List<string>
@@ -133,17 +160,45 @@ namespace BlazorApp.Services.Repositories
             var url = $"v1/categories/paged?{string.Join('&', qs)}";
             _logger.LogInformation("Fetching paged categories: {Url}", url);
 
-            var response = await _apiClient.GetAsync<PagedResult<CategoryResponse>>(url);
+            var response = await _apiClient.GetAsync<PagedResult<CategoryPagedResponseDto>>(url);
             return response;
         }
 
+        public async Task<ApiResponse<PagedResult<CategoryPagedAdminResponseDto>>> GetCategoriesPagedAdminAsync(PagedFilterRequest request)
+        {
+            // Build query string from request
+            var qs = new List<string>
+            {
+                $"pageNumber={request.PageNumber}",
+                $"pageSize={request.PageSize}"
+            };
+
+            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+                qs.Add($"searchTerm={Uri.EscapeDataString(request.SearchTerm)}");
+
+            if (!string.IsNullOrWhiteSpace(request.SortBy))
+                qs.Add($"sortBy={Uri.EscapeDataString(request.SortBy)}");
+
+            if (!string.IsNullOrWhiteSpace(request.SortDirection))
+                qs.Add($"sortDirection={Uri.EscapeDataString(request.SortDirection)}");
+
+            if (request.IsActive.HasValue)
+                qs.Add($"isActive={request.IsActive.Value}");
+
+            var url = $"v1/categories/paged/admin?{string.Join('&', qs)}";
+            _logger.LogInformation("Fetching paged categories: {Url}", url);
+
+            var response = await _apiClient.GetAsync<PagedResult<CategoryPagedAdminResponseDto>>(url);
+            return response;
+        }
         private void InvalidateCache()
         {
             _logger.LogInformation("Invalidating category cache keys due to modification.");
             _cache.Remove($"{CacheKeyPrefix}all");
-            _cache.Remove($"{CacheKeyPrefix}True");
-            _cache.Remove($"{CacheKeyPrefix}False");
+            _cache.Remove($"{CacheKeyPrefix}admin_all");
             _cache.Remove(LookupCacheKey);
         }
+
+
     }
 }

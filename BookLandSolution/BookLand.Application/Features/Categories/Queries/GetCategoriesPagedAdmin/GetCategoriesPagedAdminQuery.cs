@@ -8,6 +8,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
         string Name,
         string Slug,
         int? ParentId,
+        string? ParentName,
         bool IsActive,
         int SortOrder
     );
@@ -72,6 +73,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
                     c.Name,
                     c.Slug,
                     c.ParentId,
+                    c.Parent != null ? c.Parent.Name : null,
                     c.IsActive,
                     c.SortOrder
                 ))
