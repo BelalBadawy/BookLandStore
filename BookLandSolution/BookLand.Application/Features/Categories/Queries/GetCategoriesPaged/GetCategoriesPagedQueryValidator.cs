@@ -1,4 +1,5 @@
 using BookLand.Application.Dtos.Pagination;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesPaged;
 
 namespace BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged
 {

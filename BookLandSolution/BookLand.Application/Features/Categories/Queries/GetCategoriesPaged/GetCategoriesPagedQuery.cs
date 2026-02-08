@@ -1,7 +1,7 @@
 using BookLand.Application.Dtos.Pagination;
 using BookLand.Application.Interfaces.Common;
 
-namespace BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged
+namespace BookLand.Application.Features.Categories.Queries.GetCategoriesPaged
 {
     public record CategoryResponse(
         int Id,

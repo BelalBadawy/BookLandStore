@@ -2,10 +2,12 @@ using BookLand.API.Extensions;
 using BookLand.Application.Features.Categories.Commands.Create;
 using BookLand.Application.Features.Categories.Commands.Delete;
 using BookLand.Application.Features.Categories.Commands.Update;
+using BookLand.Application.Features.Categories.Queries;
 using BookLand.Application.Features.Categories.Queries.GetAllCategories;
 using BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin;
 using BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged;
 using BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged;
+using BookLand.Application.Features.Categories.Queries.GetCategoriesPaged;
 using BookLand.Application.Features.Categories.Queries.GetCategoryById;
 using BookLand.Domain.Events.Category;
 using BookLand.Infrastructure.Identity.Permissions;
@@ -35,12 +37,24 @@ public static class CategoryEndpoints
           .Produces<IResponseWrapper<List<CategoryListAdminDto>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
+
+        group.MapGet("/for-list", async (ISender sender) =>
+        {
+            var query = new GetAllCategoriesForListQuery();
+            var result = await sender.Send(query);
+            return result;
+        })
+           .Produces<IResponseWrapper<List<CategoryLookupDto>>>()
+           .WithName("GetCategoriesForList");
+
+
+
         group.MapGet("/paged", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
         {
             var response = await sender.Send(new GetCategoriesPagedQuery { PagedFilterRequest = request });
             return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
         }).AllowAnonymous()
-          .Produces<IResponseWrapper<PagedResult<BookLand.Application.Features.Categories.Queries.GetCategoriesFrontendPaged.CategoryResponse>>>(StatusCodes.Status200OK)
+          .Produces<IResponseWrapper<PagedResult<CategoryResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
 
         group.MapGet("/paged/admin", async ([AsParameters] PagedFilterRequest request, ISender sender) =>
