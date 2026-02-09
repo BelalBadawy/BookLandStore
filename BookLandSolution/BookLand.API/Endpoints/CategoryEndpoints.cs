@@ -1,3 +1,4 @@
+using Azure;
 using BookLand.API.Extensions;
 using BookLand.Application.Features.Categories.Commands.Create;
 using BookLand.Application.Features.Categories.Commands.Delete;
@@ -42,7 +43,7 @@ public static class CategoryEndpoints
         {
             var query = new GetAllCategoriesForListQuery();
             var result = await sender.Send(query);
-            return result;
+            return result.IsSuccessful ? Results.Ok(result) : Results.BadRequest(result);
         })
            .Produces<IResponseWrapper<List<CategoryLookupDto>>>()
            .WithName("GetCategoriesForList");
@@ -117,10 +118,10 @@ public static class CategoryEndpoints
                 // Fire-and-forget for the notification publishing
                 _ = Task.Run(() => mediator.Publish(new CategoryCreatedEvent(response.Data)));
 
-                Results.Ok(response);
+                return Results.Ok(response);
             }
 
-            Results.BadRequest(response);
+            return Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Create))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -133,10 +134,10 @@ public static class CategoryEndpoints
             {
                 // Fire-and-forget for the notification publishing
                 _ = Task.Run(() => mediator.Publish(new CategoryUpdatedEvent(request.Id)));
-                Results.Ok(response);
+                return Results.Ok(response);
             }
 
-            Results.BadRequest(response);
+            return Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Update))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -149,10 +150,10 @@ public static class CategoryEndpoints
             {
                 // Fire-and-forget for the notification publishing
                 _ = Task.Run(() => mediator.Publish(new CategoryUpdatedEvent(id)));
-                Results.Ok(response);
+                return Results.Ok(response);
             }
 
-            Results.BadRequest(response);
+            return Results.BadRequest(response);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Product, AppFeature.Categories, AppAction.Delete))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);

@@ -185,13 +185,13 @@ table.quickgrid tr:has(td:first-child:empty) {
         border: 1px solid #dee2e6;
         background-color: #ffffff;
         cursor: pointer;
-        color: #0d6efd;
+        /* color: #0d6efd;*/
     }
 
         /* Hover */
         .admin-pagination button:hover:not(:disabled) {
-            background-color: #f8f9fa;
-            color: #0a58ca;
+            /*background-color: #eaa451;
+            color: #0a58ca;*/
         }
 
         /* Disabled buttons */

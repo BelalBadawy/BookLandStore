@@ -19667,7 +19667,7 @@ strong,
 .page-title {
     padding: 65px 0px 45px;
     position: relative;
-    background: #f5f5f5;
+    /*background: #f5f5f5;*/
     background-size: cover;
     background-position: center;
 }
@@ -20853,7 +20853,7 @@ section {
     font-weight: 400;
     color: #1a1668;
     transition: all 0.3s ease-in-out;
-    background: #f5f5f5;
+    /*background: #f5f5f5;*/
     border-radius: var(--border-radius-base);
 }
 
@@ -21173,7 +21173,7 @@ section {
     .woocommerce form .form-row .active.select2-selection,
     .woocommerce form .form-row .active.select2-choice {
         border-color: var(--primary);
-        background: #f5f5f5;
+        /*  background: #f5f5f5;*/
     }
 
     textarea.form-control,
@@ -21481,7 +21481,7 @@ label.error {
     font-weight: 400;
     color: #1a1668;
     transition: all 0.3s ease-in-out;
-    background-color: #f5f5f5;
+    /* background-color: #f5f5f5;*/
 }
 
     .form-select .dropdown-toggle {
@@ -30969,7 +30969,7 @@ button:focus {
         }
 
     .dz-accordion .accordion-header .accordion-button.collapsed {
-        background: #f5f5f5;
+        /* background: #f5f5f5;*/
         color: #13212a;
     }
 
