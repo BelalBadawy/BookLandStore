@@ -12,7 +12,7 @@ namespace BookLand.BlazorApp.Models.Categories
         [StringLength(150, ErrorMessage = "Slug cannot exceed 150 characters")]
         public string? Slug { get; set; }
 
-        public int? ParentCategoryId { get; set; }
+        public int? ParentId { get; set; }
 
         public int SortOrder { get; set; }
 

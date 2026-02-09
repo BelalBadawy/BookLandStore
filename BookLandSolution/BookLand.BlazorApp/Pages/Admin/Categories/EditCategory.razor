@@ -10,109 +10,115 @@
 @inject ILoggingService Logger
 @inject IJSRuntime JSRuntime
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">
-                        <i class="bi bi-pencil-square"></i> Edit Category
-                    </h4>
-                </div>
-                <div class="card-body">
-                    @if (isLoading)
-                    {
-                        <div class="text-center py-5">
-                            <span class="spinner-border text-primary" role="status"></span>
-                            <p class="mt-2">Loading category details...</p>
+<section class="content-inner shop-account">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-6 mb-4">
+            <div class="login-area">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">
+                                    <i class="bi bi-pencil-square"></i> Edit Category
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                @if (isLoading)
+                                {
+                                    <div class="text-center py-5">
+                                        <span class="spinner-border text-primary" role="status"></span>
+                                        <p class="mt-2">Loading category details...</p>
+                                    </div>
+                                }
+                                else if (category == null)
+                                {
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-exclamation-circle display-1 text-warning"></i>
+                                        <p class="mt-3 text-muted">Category not found.</p>
+                                        <button class="btn btn-outline-secondary" @onclick="HandleCancel">
+                                            <i class="bi bi-arrow-left"></i> Back to List
+                                        </button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <EditForm Model="@category" OnValidSubmit="HandleValidSubmit">
+                                        <DataAnnotationsValidator />
+                                        <ValidationSummary />
+
+                                        <div class="mb-3">
+                                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                                            <InputText id="name" class="form-control" @bind-Value="category.Name" placeholder="Enter category name" />
+                                            <ValidationMessage For="@(() => category.Name)" />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="slug" class="form-label">Slug</label>
+                                            <InputText id="slug" class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
+                                            <ValidationMessage For="@(() => category.Slug)" />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="parentCategory" class="form-label">Parent Category</label>
+                                            <InputSelect id="parentCategory" class="form-select" @bind-Value="category.ParentId">
+                                                <option value="">-- None (Top Level) --</option>
+                                                @if (parentCategories != null)
+                                                {
+                                                    foreach (var cat in parentCategories)
+                                                    {
+                                                        <!-- Prevent selecting self as parent -->
+                                                        @if (cat.Id != Id)
+                                                        {
+                                                            <option value="@cat.Id">@cat.Name</option>
+                                                        }
+                                                    }
+                                                }
+                                            </InputSelect>
+                                            <small class="form-text text-muted">Optional: Select to make this a sub-category</small>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="sortOrder" class="form-label">Sort Order</label>
+                                            <InputNumber id="sortOrder" class="form-control" @bind-Value="category.SortOrder" />
+                                            <ValidationMessage For="@(() => category.SortOrder)" />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <div class="form-check form-switch">
+                                                <InputCheckbox id="isActive" class="form-check-input" @bind-Value="category.IsActive" />
+                                                <label class="form-check-label" for="isActive">Is Active</label>
+                                            </div>
+                                            <small class="form-text text-muted">Inactive categories will not be displayed in the store</small>
+                                        </div>
+
+                                        <div class="d-flex gap-2 mt-4">
+                                            <button type="submit" class="btn btn-primary" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Update and save changes to this category">
+                                                @if (isSubmitting)
+                                                {
+                                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                    <span>Updating...</span>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-save"></i>
+                                                    <span>Update Category</span>
+                                                }
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="HandleCancel" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Discard changes and return to the category list">
+                                                <i class="bi bi-x-circle"></i> Cancel
+                                            </button>
+                                        </div>
+                                    </EditForm>
+                                }
+
+                            </div>
                         </div>
-                    }
-                    else if (category == null)
-                    {
-                        <div class="text-center py-5">
-                            <i class="bi bi-exclamation-circle display-1 text-warning"></i>
-                            <p class="mt-3 text-muted">Category not found.</p>
-                            <button class="btn btn-outline-secondary" @onclick="HandleCancel">
-                                <i class="bi bi-arrow-left"></i> Back to List
-                            </button>
-                        </div>
-                    }
-                    else
-                    {
-                        <EditForm Model="@category" OnValidSubmit="HandleValidSubmit">
-                            <DataAnnotationsValidator />
-                            <ValidationSummary />
-                        
-                            <div class="mb-3">
-                                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
-                                <InputText id="name" class="form-control" @bind-Value="category.Name" placeholder="Enter category name" />
-                                <ValidationMessage For="@(() => category.Name)" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="slug" class="form-label">Slug</label>
-                                <InputText id="slug" class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
-                                <ValidationMessage For="@(() => category.Slug)" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="parentCategory" class="form-label">Parent Category</label>
-                                <InputSelect id="parentCategory" class="form-select" @bind-Value="category.ParentId">
-                                    <option value="">-- None (Top Level) --</option>
-                                    @if (parentCategories != null)
-                                    {
-                                        foreach (var cat in parentCategories)
-                                        {
-                                            <!-- Prevent selecting self as parent -->
-                                            @if (cat.Id != Id)
-                                            {
-                                                <option value="@cat.Id">@cat.Name</option>
-                                            }
-                                        }
-                                    }
-                                </InputSelect>
-                                <small class="form-text text-muted">Optional: Select to make this a sub-category</small>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="sortOrder" class="form-label">Sort Order</label>
-                                <InputNumber id="sortOrder" class="form-control" @bind-Value="category.SortOrder" />
-                                <ValidationMessage For="@(() => category.SortOrder)" />
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="form-check form-switch">
-                                    <InputCheckbox id="isActive" class="form-check-input" @bind-Value="category.IsActive" />
-                                    <label class="form-check-label" for="isActive">Is Active</label>
-                                </div>
-                                <small class="form-text text-muted">Inactive categories will not be displayed in the store</small>
-                            </div>
-
-                            <div class="d-flex gap-2 mt-4">
-                                <button type="submit" class="btn btn-primary" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Update and save changes to this category">
-                                    @if (isSubmitting)
-                                    {
-                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                        <span>Updating...</span>
-                                    }
-                                    else
-                                    {
-                                        <i class="bi bi-save"></i>
-                                        <span>Update Category</span>
-                                    }
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary" @onclick="HandleCancel" disabled="@isSubmitting" data-bs-toggle="tooltip" title="Discard changes and return to the category list">
-                                    <i class="bi bi-x-circle"></i> Cancel
-                                </button>
-                            </div>
-                        </EditForm>
-                    }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-
+</section>
 @code {
     [Parameter]
     public int Id { get; set; }
