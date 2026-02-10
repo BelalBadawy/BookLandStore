@@ -1,5 +1,7 @@
+using BookLand.Application.Features.Categories.Events;
 using BookLand.Application.Interfaces.Common;
 using BookLand.Domain.Entities;
+using Mediator;
 
 namespace BookLand.Application.Features.Categories.Commands.Update
 {
@@ -13,11 +15,12 @@ namespace BookLand.Application.Features.Categories.Commands.Update
         byte[] RowVersion
     ) : IRequest<IResponseWrapper>, IValidateMe;
 
-    public class UpdateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
+    public class UpdateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService, IMediator mediator)
        : IRequestHandler<UpdateCategoryCommand, IResponseWrapper>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
         private readonly ICacheService _cacheService = cacheService;
+        private readonly IMediator _mediator = mediator;
 
         public async ValueTask<IResponseWrapper> Handle(UpdateCategoryCommand request, CancellationToken ct)
         {
@@ -55,6 +58,10 @@ namespace BookLand.Application.Features.Categories.Commands.Update
             {
                 _cacheService.Remove(key);
             }
+
+            // Fire-and-forget for the notification publishing
+            _ = Task.Run(() => _mediator.Publish(new CategoryDeletedEvent(request.Id)));
+
 
             return ResponseWrapper.Success("Category updated successfully.");
         }
