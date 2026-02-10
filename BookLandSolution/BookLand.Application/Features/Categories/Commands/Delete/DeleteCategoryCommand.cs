@@ -1,14 +1,17 @@
+using BookLand.Application.Features.Categories.Events;
 using BookLand.Application.Interfaces.Common;
+using Mediator;
 
 namespace BookLand.Application.Features.Categories.Commands.Delete
 {
     public record DeleteCategoryCommand(int Id) : IRequest<IResponseWrapper>, IValidateMe;
 
-    public class DeleteCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
+    public class DeleteCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService, IMediator mediator)
        : IRequestHandler<DeleteCategoryCommand, IResponseWrapper>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
         private readonly ICacheService _cacheService = cacheService;
+        private readonly IMediator _mediator = mediator;
 
         public async ValueTask<IResponseWrapper> Handle(DeleteCategoryCommand request, CancellationToken ct)
         {
@@ -36,6 +39,9 @@ namespace BookLand.Application.Features.Categories.Commands.Delete
             {
                 _cacheService.Remove(key);
             }
+
+            // Fire-and-forget for the notification publishing
+            _ = Task.Run(() => _mediator.Publish(new CategoryDeletedEvent(request.Id)));
 
             return ResponseWrapper.Success("Category deleted successfully.");
         }

@@ -14,13 +14,22 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin
 
     public record GetAllCategoriesAdminQuery : IRequest<IResponseWrapper<List<CategoryListAdminDto>>>;
 
-    public class GetAllCategoriesAdminQueryHandler(IApplicationDbContext applicationDbContext)
+    public class GetAllCategoriesAdminQueryHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService)
         : IRequestHandler<GetAllCategoriesAdminQuery, IResponseWrapper<List<CategoryListAdminDto>>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
+        private readonly ICacheService _cacheService = cacheService;
 
         public async ValueTask<IResponseWrapper<List<CategoryListAdminDto>>> Handle(GetAllCategoriesAdminQuery request, CancellationToken ct)
         {
+
+            List<CategoryListAdminDto> cachedCategories = null;
+
+            if (_cacheService.TryGet<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, out cachedCategories))
+            {
+                return ResponseWrapper<List<CategoryListAdminDto>>.Success(data: cachedCategories);
+            }
+
             var categories = await _applicationDbContext.Categories
                 .AsNoTracking()
                 .OrderBy(c => c.SortOrder)
