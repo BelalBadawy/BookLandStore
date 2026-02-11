@@ -14,7 +14,7 @@ namespace BookLand.Application.Features.Categories.Events
     {
         public async ValueTask Handle(CategoryDeletedEvent notification, CancellationToken cancellationToken)
         {
-            Console.WriteLine("CategoryDeletedEvent: " + notification);
+            Console.WriteLine("CategoryDeletedEvent: " + notification.CategoryId);
         }
     }
 }

@@ -15,7 +15,7 @@ namespace BookLand.Application.Features.Categories.Events
     {
         public async ValueTask Handle(CategoryCreatedEvent notification, CancellationToken cancellationToken)
         {
-            Console.WriteLine("CategoryCreatedEvent: " + notification);
+            Console.WriteLine("CategoryCreatedEvent: " + notification.CategoryId);
         }
     }
 
