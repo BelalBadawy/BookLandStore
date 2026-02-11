@@ -2,6 +2,7 @@ using BookLand.Application.Features.Categories.Events;
 using BookLand.Application.Interfaces.Common;
 using BookLand.Domain.Entities;
 using Mediator;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BookLand.Application.Features.Categories.Commands.Update
 {
@@ -15,12 +16,12 @@ namespace BookLand.Application.Features.Categories.Commands.Update
         byte[] RowVersion
     ) : IRequest<IResponseWrapper>, IValidateMe;
 
-    public class UpdateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService, IMediator mediator)
+    public class UpdateCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService, IServiceScopeFactory serviceScopeFactory)
        : IRequestHandler<UpdateCategoryCommand, IResponseWrapper>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
         private readonly ICacheService _cacheService = cacheService;
-        private readonly IMediator _mediator = mediator;
+        private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
 
         public async ValueTask<IResponseWrapper> Handle(UpdateCategoryCommand request, CancellationToken ct)
         {
@@ -59,8 +60,18 @@ namespace BookLand.Application.Features.Categories.Commands.Update
                 _cacheService.Remove(key);
             }
 
-            // Fire-and-forget for the notification publishing
-            _ = Task.Run(() => _mediator.Publish(new CategoryDeletedEvent(request.Id)));
+            // Fire-and-forget with proper scope
+            var categoryId = request.Id;
+            var serviceScopeFactory = _serviceScopeFactory; // Inject via constructor
+
+            _ = Task.Run(async () =>
+            {
+                await using (var scope = serviceScopeFactory.CreateAsyncScope())
+                {
+                    var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+                    await mediator.Publish(new CategoryUpdatedEvent(categoryId));
+                }
+            }, ct);
 
 
             return ResponseWrapper.Success("Category updated successfully.");

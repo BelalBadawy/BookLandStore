@@ -12,7 +12,7 @@ namespace BookLand.Application.Features.Categories.Events
     {
         public async ValueTask Handle(CategoryUpdatedEvent notification, CancellationToken cancellationToken)
         {
-            Console.WriteLine("CategoryUpdatedEvent: " + notification);
+            Console.WriteLine("CategoryUpdatedEvent: " + notification.CategoryId);
         }
     }
 }
