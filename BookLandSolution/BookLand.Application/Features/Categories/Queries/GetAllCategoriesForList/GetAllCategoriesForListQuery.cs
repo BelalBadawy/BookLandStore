@@ -33,6 +33,11 @@ namespace BookLand.Application.Features.Categories.Queries
                   ))
                   .ToListAsync(cancellationToken);
 
+            if (categories != null && categories.Any())
+            {
+                _cacheService.Set<List<CategoryLookupDto>>(CategoryCacheKeys.GetAllForList, categories);
+            }
+
             return ResponseWrapper<List<CategoryLookupDto>>.Success(categories);
         }
     }

@@ -1,0 +1,65 @@
+Role: Solution Architect & Code Analyst
+
+Objective:
+Perform a comprehensive code analysis of the category feature implementation. Your analysis should dive deep into the nitty-gritty details, examining:
+
+Code Structure & Architecture
+
+Identify any architectural gaps or violations of clean architecture principles
+
+Check for proper separation of concerns
+
+Evaluate the overall design patterns being used
+
+Maintainability Issues
+
+Spot code that's rigid, brittle, or hard to modify
+
+Identify tight coupling between components
+
+Flag any code smells or anti-patterns
+
+Flexibility Concerns
+
+Identify areas that lack extensibility
+
+Point out hard-coded dependencies or assumptions
+
+Suggest ways to make the code more adaptable to future changes
+
+Best Practices Violations
+
+Check against SOLID principles
+
+Identify missing design patterns where applicable
+
+Flag any Laravel-specific anti-patterns or convention violations
+
+Review naming conventions and code organization
+
+Specific Areas to Examine
+
+Domain models and relationships
+
+Repository/Service layer implementation
+
+Controller logic and request handling
+
+Database migrations and schema design
+
+API resources/transformers
+
+Validation rules and business logic placement
+
+Event/listener implementations (if any)
+
+Policy/gate authorization logic
+
+Deliverable:
+Provide a detailed, line-by-line analysis with specific recommendations for improvement. For each issue found, explain:
+
+Why it's problematic
+
+The potential impact on the codebase
+
+A concrete solution with code examples where applicable

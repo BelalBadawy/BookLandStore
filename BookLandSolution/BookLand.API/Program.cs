@@ -3,9 +3,11 @@ using BookLand.API.Endpoints;
 using BookLand.API.Helpers;
 using BookLand.Application;
 using BookLand.Infrastructure;
+using BookLand.Infrastructure.Services.Logging;
 using Newtonsoft.Json;
 using Scalar.AspNetCore;
 using WebApi.Endpoints;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +26,37 @@ builder.Services.AddOpenApi("v1", options =>
 //    .AddNewtonsoftJson(opt =>
 //        opt.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore);
 
+// Add Rate Limiting
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+    // Auth endpoints rate limit - stricter limits for security
+    options.AddPolicy("AuthPolicy", httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 2,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
+    // General API rate limit
+    options.AddPolicy("ApiPolicy", httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 100,
+                Window = TimeSpan.FromMinutes(1),
+                SegmentsPerWindow = 4,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 10
+            }));
+});
 
 builder.Services.AddCorsAllowAll();
 builder.Services.AddHttpContextAccessor();
@@ -61,10 +93,16 @@ app.UseHttpsRedirection();
 
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
+// User activity logging middleware
+app.UseMiddleware<UserActivityLoggingMiddleware>();
+
 // Routing first
 app.UseRouting();
 
 app.UseStaticFiles();
+
+// Rate limiting
+app.UseRateLimiter();
 
 // CORS before authentication
 app.UseCorsAllowAll();

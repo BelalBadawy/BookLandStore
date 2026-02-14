@@ -3,6 +3,7 @@
 @using BlazorApp.Models.Categories
 @using BlazorApp.Models.Pagination
 @using BlazorApp.Services
+@using BlazorApp.Constants
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using global::BlazorApp.Services
@@ -24,7 +25,8 @@
                 <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center">
                         <h3><i class="bi bi-tags"></i> Category Management</h3>
-                        <NavLink href="/admin/categories/create" class="btn btn-primary" data-bs-toggle="tooltip" title="Create a new product category">
+                        <NavLink href="/admin/categories/create" class="btn btn-primary" data-bs-toggle="tooltip"
+                                 title="Create a new product category">
                             <i class="bi bi-plus-circle"></i> Create New Category
                         </NavLink>
                     </div>
@@ -35,8 +37,8 @@
                 <div class="col-md-4">
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
-                        <input type="text" class="form-control" placeholder="Search by name..."
-                               @bind="searchTerm" @bind:event="oninput" @bind:after="OnFiltersChanged" />
+                        <input type="text" class="form-control" placeholder="Search by name..." @bind="searchTerm"
+                               @bind:event="oninput" @bind:after="OnFiltersChanged" />
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -82,10 +84,13 @@
                             {
                                 <div class="table-responsive">
                                     <!-- CHANGE: Added 'table-bordered' for better visual separation -->
-                                    <QuickGrid @ref="grid" TItem="CategoryPagedAdminResponseDto" ItemsProvider="@providerDelegate" Pagination="@pagination" Class="table table-hover table-striped align-middle table-bordered ">
+                                    <QuickGrid @ref="grid" TItem="CategoryPagedAdminResponseDto"
+                                               ItemsProvider="@providerDelegate" Pagination="@pagination"
+                                               Class="table table-hover table-striped align-middle table-bordered ">
                                         <PropertyColumn Property="@(c => c.Name)" Sortable="true" Title="Name" />
                                         <PropertyColumn Property="@(c => c.Slug)" Sortable="true" Title="Slug" />
-                                        <PropertyColumn Property="@(c => c.SortOrder)" Sortable="true" Title="Sort Order" Class="text-center" />
+                                        <PropertyColumn Property="@(c => c.SortOrder)" Sortable="true" Title="Sort Order"
+                                                        Class="text-center" />
 
                                         <TemplateColumn Title="Active" Class="text-center">
                                             @if (context.IsActive)
@@ -113,13 +118,17 @@
                                             <div class="btn-group btn-group-sm" role="group">
                                                 @if (canUpdate)
                                                 {
-                                                    <button class="btn btn-outline-primary" @onclick="() => EditCategory(context.Id)" data-bs-toggle="tooltip" title="Edit category details">
+                                                    <button class="btn btn-outline-primary"
+                                                            @onclick="() => EditCategory(context.Id)" data-bs-toggle="tooltip"
+                                                            title="Edit category details">
                                                         <i class="bi bi-pencil"></i>
                                                     </button>
                                                 }
                                                 @if (canDelete)
                                                 {
-                                                    <button class="btn btn-outline-danger" @onclick="() => DeleteCategoryAsync(context.Id, context.Name)" data-bs-toggle="tooltip" title="Delete this category">
+                                                    <button class="btn btn-outline-danger"
+                                                            @onclick="() => DeleteCategoryAsync(context.Id, context.Name)"
+                                                            data-bs-toggle="tooltip" title="Delete this category">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 }
@@ -151,6 +160,8 @@
     </div>
 </section>
 
+@implements IAsyncDisposable
+
 @code {
     private List<CategoryPagedAdminResponseDto> items = new();
     private int totalCount = 0;
@@ -171,15 +182,15 @@
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        if (!user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Read"))
+        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Read))
         {
             await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to view Categories.");
             Navigation.NavigateTo("/");
             return;
         }
 
-        canUpdate = user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Update");
-        canDelete = user.HasClaim(c => c.Type == "permission" && c.Value == "Permission.Product.Categories.Delete");
+        canUpdate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Update);
+        canDelete = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Delete);
 
         providerDelegate = (req) => categoryProvider(req);
     }
@@ -227,7 +238,8 @@
         }
     }
 
-    private async ValueTask<GridItemsProviderResult<CategoryPagedAdminResponseDto>> categoryProvider(GridItemsProviderRequest<CategoryPagedAdminResponseDto> request)
+    private async ValueTask<GridItemsProviderResult<CategoryPagedAdminResponseDto>>
+    categoryProvider(GridItemsProviderRequest<CategoryPagedAdminResponseDto> request)
     {
         isLoading = true;
         StateHasChanged();
@@ -287,10 +299,10 @@
         }
 
         var confirmed = await AssetLoader.ShowConfirmAsync(
-            "Delete Category?",
-            $"Are you sure you want to delete '{name}'? This action cannot be undone.",
-            "Yes, delete it",
-            "Cancel");
+        "Delete Category?",
+        $"Are you sure you want to delete '{name}'? This action cannot be undone.",
+        "Yes, delete it",
+        "Cancel");
 
         if (!confirmed)
             return;
@@ -322,5 +334,15 @@
             await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to edit category.");
         }
     }
-}
 
+    public async ValueTask DisposeAsync()
+    {
+        if (searchCts != null)
+        {
+            searchCts.Cancel();
+            searchCts.Dispose();
+            searchCts = null;
+        }
+        await Task.CompletedTask;
+    }
+}

@@ -1,7 +1,10 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="backend_implementation_pattern.txt" />
+    <File Path="Code Analysis.txt" />
+    <File Path="SkillFile.md" />
     <File Path="Skills.txt" />
+    <File Path="Tasks.md" />
   </Folder>
   <Project Path="BookLand.API/BookLand.API.csproj" Id="f3a0d2da-85e7-41eb-963f-65b949377ea7" />
   <Project Path="BookLand.Application/BookLand.Application.csproj" Id="97047677-5e87-44cb-bebb-6b50e617cb4a" />
