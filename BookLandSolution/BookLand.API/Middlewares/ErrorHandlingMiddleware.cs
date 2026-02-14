@@ -40,6 +40,11 @@ namespace BookLand.API
             context.Response.Clear();
             context.Response.StatusCode = ex switch
             {
+                UnauthorizedAccessException => (int)HttpStatusCode.Unauthorized,
+                KeyNotFoundException => (int)HttpStatusCode.NotFound,
+                InvalidOperationException => (int)HttpStatusCode.BadRequest,
+                TimeoutException => (int)HttpStatusCode.RequestTimeout,
+                ArgumentException => (int)HttpStatusCode.BadRequest,
                 _ => (int)HttpStatusCode.InternalServerError
             };
 

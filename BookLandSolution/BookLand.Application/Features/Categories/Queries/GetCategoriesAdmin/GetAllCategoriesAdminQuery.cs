@@ -45,6 +45,11 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin
                 ))
                 .ToListAsync(ct);
 
+            if (categories != null && categories.Any())
+            {
+                _cacheService.Set<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, categories);
+            }
+
             return ResponseWrapper<List<CategoryListAdminDto>>.Success(categories);
         }
     }

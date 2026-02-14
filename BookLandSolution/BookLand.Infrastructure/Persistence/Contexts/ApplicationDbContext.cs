@@ -38,6 +38,7 @@ namespace BookLand.Infrastructure.Persistence.Contexts
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<AuditTrail> AuditTrails => Set<AuditTrail>();
+        public DbSet<LogUserActivity> LogUserActivities => Set<LogUserActivity>();
 
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

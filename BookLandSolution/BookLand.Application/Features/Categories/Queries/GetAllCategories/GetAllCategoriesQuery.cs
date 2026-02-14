@@ -48,6 +48,11 @@ namespace BookLand.Application.Features.Categories.Queries.GetAllCategories
                                  ))
                 .ToListAsync(ct);
 
+            if (categories != null && categories.Any())
+            {
+                _cacheService.Set<List<CategoryListDto>>(CategoryCacheKeys.GetAll, categories);
+            }
+
             return ResponseWrapper<List<CategoryListDto>>.Success(categories);
         }
     }

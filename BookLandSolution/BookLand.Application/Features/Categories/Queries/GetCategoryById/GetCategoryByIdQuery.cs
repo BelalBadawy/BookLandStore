@@ -26,7 +26,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
                                      x.Id,
                                      x.Name,
                                      x.Slug,
-                                      x.Parent != null ? x.Parent.Name : null // Generates efficient SQL and handles nulls automatically
+                                     x.Parent != null ? x.Parent.Name : null // Generates efficient SQL and handles nulls automatically
                                  ))
                                  .FirstOrDefaultAsync(ct);
 

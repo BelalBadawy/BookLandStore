@@ -6,6 +6,7 @@ using BookLand.Infrastructure.Identity;
 using BookLand.Infrastructure.Persistence.DbInitializers;
 using BookLand.Infrastructure.Services;
 using BookLand.Infrastructure.Services.Common;
+using BookLand.Infrastructure.Services.Logging;
 using EShop.Infrastructure.Common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,7 +39,18 @@ namespace BookLand.Infrastructure
                 .AddScoped<IFileStorageService, LocalFileStorageService>()
                 .AddScoped<IDateTimeService, DateTimeService>()
                 .AddScoped<ISessionWrapper, InMemorySessionWrapper>()
-                .AddScoped<ICacheService, DistributedCacheService>();
+                .AddScoped<ICacheService, DistributedCacheService>()
+                .AddUserActivityLogging();
+        }
+
+        /// <summary>
+        /// Registers user activity logging services.
+        /// </summary>
+        private static IServiceCollection AddUserActivityLogging(this IServiceCollection services)
+        {
+            services.AddSingleton<ILogUserActivityQueue, LogUserActivityQueue>();
+            services.AddHostedService<LogUserActivityBackgroundService>();
+            return services;
         }
 
 

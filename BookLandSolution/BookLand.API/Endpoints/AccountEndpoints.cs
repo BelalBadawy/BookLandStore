@@ -9,7 +9,8 @@ public static class AccountEndpoints
     {
         var group = app.MapGroup("api/v{version:apiVersion}/account")
                        .WithTags("Account")
-                       .AllowAnonymous();
+                       .AllowAnonymous()
+                       .RequireRateLimiting("AuthPolicy");
 
         group.MapPost("login", async (TokenRequest tokenRequest, ISender sender) =>
         {

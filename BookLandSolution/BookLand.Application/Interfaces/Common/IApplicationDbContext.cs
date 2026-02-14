@@ -1,4 +1,6 @@
-﻿namespace BookLand.Application.Interfaces.Common
+﻿using BookLand.Domain.Entities;
+
+namespace BookLand.Application.Interfaces.Common
 {
     public interface IApplicationDbContext
     {
@@ -11,5 +13,6 @@
         DbSet<Category> Categories { get; }
         DbSet<Banner> Banners { get; }
         DbSet<AuditTrail> AuditTrails { get; }
+        DbSet<LogUserActivity> LogUserActivities { get; }
     }
 }
