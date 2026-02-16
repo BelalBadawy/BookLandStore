@@ -31,10 +31,11 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesPaged
             // 1. Filtering
             if (!string.IsNullOrWhiteSpace(pagedFilter.SearchTerm))
             {
-                var term = pagedFilter.SearchTerm.Trim().ToLower();
+                var term = pagedFilter.SearchTerm.Trim();
+                var pattern = $"%{term}%";
                 categoriesQuery = categoriesQuery.Where(c =>
-                    c.Name.ToLower().Contains(term) ||
-                    c.Slug.ToLower().Contains(term));
+                    EF.Functions.Like(c.Name, pattern) ||
+                    EF.Functions.Like(c.Slug, pattern));
             }
 
             // 2. Sorting

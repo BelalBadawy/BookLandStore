@@ -1,6 +1,3 @@
-
-using BookLand.Application.Features.Categories.Queries;
-
 namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
 {
     public record CategoryDto(
@@ -26,8 +23,8 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
                                      x.Id,
                                      x.Name,
                                      x.Slug,
-                                     x.Parent != null ? x.Parent.Name : null // Generates efficient SQL and handles nulls automatically
-                                 ))
+                                     x.Parent != null ? x.Parent.Name : null
+                                  ))
                                  .FirstOrDefaultAsync(ct);
 
             if (categoryDto == null)

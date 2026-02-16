@@ -1,7 +1,7 @@
 using BookLand.Application.Dtos.Pagination;
 using BookLand.Application.Interfaces.Common;
 
-namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged
+namespace BookLand.Application.Features.Categories.Queries.GetCategoriesPagedAdmin
 {
     public record CategoryAdminResponse(
         int Id,
@@ -18,7 +18,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
         public PagedFilterRequest PagedFilterRequest { get; set; } = new();
     }
 
-    public class GetCategoriesAdminPagedQueryHandler(IApplicationDbContext applicationDbContext)
+    public class GetCategoriesPagedAdminQueryHandler(IApplicationDbContext applicationDbContext)
         : IRequestHandler<GetCategoriesPagedAdminQuery, IResponseWrapper<PagedResult<CategoryAdminResponse>>>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
@@ -26,15 +26,17 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPag
         public async ValueTask<IResponseWrapper<PagedResult<CategoryAdminResponse>>> Handle(GetCategoriesPagedAdminQuery request, CancellationToken ct)
         {
             var pagedFilter = request.PagedFilterRequest;
+            // Admin listing intentionally honors global soft-delete filters.
             var categoriesQuery = _applicationDbContext.Categories.AsNoTracking();
 
             // 1. Filtering
             if (!string.IsNullOrWhiteSpace(pagedFilter.SearchTerm))
             {
-                var term = pagedFilter.SearchTerm.Trim().ToLower();
+                var term = pagedFilter.SearchTerm.Trim();
+                var pattern = $"%{term}%";
                 categoriesQuery = categoriesQuery.Where(c =>
-                    c.Name.ToLower().Contains(term) ||
-                    c.Slug.ToLower().Contains(term));
+                    EF.Functions.Like(c.Name, pattern) ||
+                    EF.Functions.Like(c.Slug, pattern));
             }
 
             if (pagedFilter.IsActive.HasValue)

@@ -1,10 +1,6 @@
-
-using BookLand.Application.Features.Categories.Queries.GetAllCategories;
-using BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin;
 using BookLand.Application.Interfaces.Common;
-using Mapster;
 
-namespace BookLand.Application.Features.Categories.Queries
+namespace BookLand.Application.Features.Categories.Queries.GetAllCategoriesForList
 {
     public record GetAllCategoriesForListQuery : IRequest<IResponseWrapper<List<CategoryLookupDto>>>;
 
@@ -15,9 +11,7 @@ namespace BookLand.Application.Features.Categories.Queries
         public async ValueTask<IResponseWrapper<List<CategoryLookupDto>>> Handle(GetAllCategoriesForListQuery request, CancellationToken cancellationToken)
         {
 
-            List<CategoryLookupDto> cachedCategories = null;
-
-            if (_cacheService.TryGet<List<CategoryLookupDto>>(CategoryCacheKeys.GetAllForList, out cachedCategories))
+            if (_cacheService.TryGet<List<CategoryLookupDto>>(CategoryCacheKeys.GetAllForList, out var cachedCategories))
             {
                 return ResponseWrapper<List<CategoryLookupDto>>.Success(data: cachedCategories);
             }
@@ -33,10 +27,7 @@ namespace BookLand.Application.Features.Categories.Queries
                   ))
                   .ToListAsync(cancellationToken);
 
-            if (categories != null && categories.Any())
-            {
-                _cacheService.Set<List<CategoryLookupDto>>(CategoryCacheKeys.GetAllForList, categories);
-            }
+            _cacheService.Set<List<CategoryLookupDto>>(CategoryCacheKeys.GetAllForList, categories);
 
             return ResponseWrapper<List<CategoryLookupDto>>.Success(categories);
         }

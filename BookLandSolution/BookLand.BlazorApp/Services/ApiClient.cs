@@ -303,6 +303,7 @@ namespace BookLand.BlazorApp.Services
             return new ApiResponse<T>
             {
                 Data = default,
+                Code = 500,
                 Messages = new() { message },
                 IsSuccessful = false
             };
@@ -312,6 +313,7 @@ namespace BookLand.BlazorApp.Services
         {
             return new ApiResponse
             {
+                Code = 500,
                 Messages = new() { message },
                 IsSuccessful = false
             };

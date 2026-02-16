@@ -23,10 +23,18 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
                 .HasMaxLength(100)
                 .HasColumnType("nvarchar(100)");
 
+            builder.Property<string>("NormalizedName")
+                .HasMaxLength(100)
+                .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Name])))", stored: true);
+
             builder.Property(x => x.Slug)
                 .IsRequired()
                 .HasMaxLength(150)
                 .HasColumnType("nvarchar(150)");
+
+            builder.Property<string>("NormalizedSlug")
+                .HasMaxLength(150)
+                .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Slug])))", stored: true);
 
             builder.Property(x => x.ParentId);
 
@@ -42,6 +50,16 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
                 .WithMany(x => x.Children)          // One Parent has many Children
                 .HasForeignKey(x => x.ParentId)     // Foreign Key property
                 .OnDelete(DeleteBehavior.NoAction); // Prevent cascade loops
+
+            builder.HasIndex("NormalizedName")
+                .IsUnique()
+                .HasFilter("[SoftDeleted] = 0")
+                .HasDatabaseName("UX_Categories_NormalizedName");
+
+            builder.HasIndex("NormalizedSlug")
+                .IsUnique()
+                .HasFilter("[SoftDeleted] = 0")
+                .HasDatabaseName("UX_Categories_NormalizedSlug");
         }
     }
 }

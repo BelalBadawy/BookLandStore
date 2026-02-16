@@ -14,6 +14,11 @@
     public class ApiResponse
     {
         /// <summary>
+        /// Gets or sets the HTTP-style status code returned by the API.
+        /// </summary>
+        public int Code { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of messages (errors, warnings, or info) from the API.
         /// </summary>
         public List<string> Messages { get; set; }
@@ -43,6 +48,11 @@
     /// </remarks>
     public class ApiResponse<T>
     {
+        /// <summary>
+        /// Gets or sets the HTTP-style status code returned by the API.
+        /// </summary>
+        public int Code { get; set; }
+
         /// <summary>
         /// Gets or sets the data payload returned by the API.
         /// Will be null/default if the operation failed.

@@ -1,8 +1,3 @@
-
-using BookLand.Application.Features.Categories.Queries;
-using BookLand.Application.Features.Categories.Queries.GetCategoryById;
-using BookLand.Application.Features.Menus;
-using BookLand.Application.Features.Menus.Queries;
 using BookLand.Application.Interfaces.Common;
 
 namespace BookLand.Application.Features.Categories.Queries.GetAllCategories
@@ -13,8 +8,6 @@ namespace BookLand.Application.Features.Categories.Queries.GetAllCategories
       string Slug,
       int? ParentId,
       int SortOrder
-
-  //,string? ParentName
   );
 
     public record GetAllCategoriesQuery : IRequest<IResponseWrapper<List<CategoryListDto>>>;
@@ -27,9 +20,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetAllCategories
         public async ValueTask<IResponseWrapper<List<CategoryListDto>>> Handle(GetAllCategoriesQuery request, CancellationToken ct)
         {
 
-            List<CategoryListDto> cachedCategories = null;
-
-            if (_cacheService.TryGet<List<CategoryListDto>>(CategoryCacheKeys.GetAll, out cachedCategories))
+            if (_cacheService.TryGet<List<CategoryListDto>>(CategoryCacheKeys.GetAll, out var cachedCategories))
             {
                 return ResponseWrapper<List<CategoryListDto>>.Success(data: cachedCategories);
             }
@@ -43,15 +34,11 @@ namespace BookLand.Application.Features.Categories.Queries.GetAllCategories
                                      x.Name,
                                      x.Slug,
                                      x.ParentId,
-                                     x.SortOrder
-                                 //  ,x.Parent != null ? x.Parent.Name : null // Generates efficient SQL and handles nulls automatically
-                                 ))
+                                      x.SortOrder
+                                  ))
                 .ToListAsync(ct);
 
-            if (categories != null && categories.Any())
-            {
-                _cacheService.Set<List<CategoryListDto>>(CategoryCacheKeys.GetAll, categories);
-            }
+            _cacheService.Set<List<CategoryListDto>>(CategoryCacheKeys.GetAll, categories);
 
             return ResponseWrapper<List<CategoryListDto>>.Success(categories);
         }

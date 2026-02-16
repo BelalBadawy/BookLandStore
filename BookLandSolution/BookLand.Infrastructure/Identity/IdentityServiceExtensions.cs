@@ -147,7 +147,9 @@ namespace BookLand.Infrastructure.Identity
                               context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                               context.Response.ContentType = "application/json";
                               var result = JsonSerializer.Serialize(
-                                  ResponseWrapper.Fail("The token has expired. Please log in again.")
+                                  ResponseWrapper.Fail(
+                                      "The token has expired. Please log in again.",
+                                      (int)HttpStatusCode.Unauthorized)
                               );
                               return context.Response.WriteAsync(result);
                           }
@@ -156,7 +158,9 @@ namespace BookLand.Infrastructure.Identity
                               context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                               context.Response.ContentType = "application/json";
                               var result = JsonSerializer.Serialize(
-                                  ResponseWrapper.Fail("The provided token format is invalid.")
+                                  ResponseWrapper.Fail(
+                                      "The provided token format is invalid.",
+                                      (int)HttpStatusCode.Unauthorized)
                               );
                               return context.Response.WriteAsync(result);
                           }
@@ -165,7 +169,9 @@ namespace BookLand.Infrastructure.Identity
                               context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                               context.Response.ContentType = "application/json";
                               var result = JsonSerializer.Serialize(
-                                  ResponseWrapper.Fail("The token signature is invalid.")
+                                  ResponseWrapper.Fail(
+                                      "The token signature is invalid.",
+                                      (int)HttpStatusCode.Unauthorized)
                               );
                               return context.Response.WriteAsync(result);
                           }
@@ -174,7 +180,9 @@ namespace BookLand.Infrastructure.Identity
                               context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                               context.Response.ContentType = "application/json";
                               var result = JsonSerializer.Serialize(
-                                  ResponseWrapper.Fail("You are not authorized to access this resource.")
+                                  ResponseWrapper.Fail(
+                                      "You are not authorized to access this resource.",
+                                      (int)HttpStatusCode.Unauthorized)
                               );
                               return context.Response.WriteAsync(result);
                           }
@@ -186,7 +194,8 @@ namespace BookLand.Infrastructure.Identity
                           {
                               context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
                               context.Response.ContentType = "application/json";
-                              var result = JsonSerializer.Serialize(ResponseWrapper.Fail("You are not Authorized."));
+                              var result = JsonSerializer.Serialize(
+                                  ResponseWrapper.Fail("You are not Authorized.", (int)HttpStatusCode.Unauthorized));
                               return context.Response.WriteAsync(result);
                           }
 
@@ -196,7 +205,10 @@ namespace BookLand.Infrastructure.Identity
                       {
                           context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                           context.Response.ContentType = "application/json";
-                          var result = JsonSerializer.Serialize(ResponseWrapper.Fail("You are not authorized to access this resource."));
+                          var result = JsonSerializer.Serialize(
+                              ResponseWrapper.Fail(
+                                  "You are not authorized to access this resource.",
+                                  (int)HttpStatusCode.Forbidden));
                           return context.Response.WriteAsync(result);
                       }
                   };

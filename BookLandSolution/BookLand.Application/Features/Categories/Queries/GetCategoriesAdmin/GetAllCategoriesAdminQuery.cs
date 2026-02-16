@@ -22,14 +22,12 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin
 
         public async ValueTask<IResponseWrapper<List<CategoryListAdminDto>>> Handle(GetAllCategoriesAdminQuery request, CancellationToken ct)
         {
-
-            List<CategoryListAdminDto> cachedCategories = null;
-
-            if (_cacheService.TryGet<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, out cachedCategories))
+            if (_cacheService.TryGet<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, out var cachedCategories))
             {
                 return ResponseWrapper<List<CategoryListAdminDto>>.Success(data: cachedCategories);
             }
 
+            // Admin listing intentionally honors global soft-delete filters.
             var categories = await _applicationDbContext.Categories
                 .AsNoTracking()
                 .OrderBy(c => c.SortOrder)
@@ -39,16 +37,12 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdmin
                     c.Name,
                     c.Slug,
                     c.ParentId,
-                    //c.Parent != null ? c.Parent.Name : null,
                     c.IsActive,
                     c.SortOrder
                 ))
                 .ToListAsync(ct);
 
-            if (categories != null && categories.Any())
-            {
-                _cacheService.Set<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, categories);
-            }
+            _cacheService.Set<List<CategoryListAdminDto>>(CategoryCacheKeys.GetAllAdmin, categories);
 
             return ResponseWrapper<List<CategoryListAdminDto>>.Success(categories);
         }

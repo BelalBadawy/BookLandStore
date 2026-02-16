@@ -50,7 +50,7 @@ namespace BookLand.API
 
             context.Response.ContentType = "application/json";
 
-            var responseWrapper = ResponseWrapper.Fail(ex.Message);
+            var responseWrapper = ResponseWrapper.Fail(ex.Message, context.Response.StatusCode);
             var result = JsonSerializer.Serialize(responseWrapper);
 
             await context.Response.WriteAsync(result);

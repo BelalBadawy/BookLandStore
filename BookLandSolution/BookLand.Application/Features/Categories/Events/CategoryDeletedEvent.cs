@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace BookLand.Application.Features.Categories.Events
 {
     public class CategoryDeletedEvent : INotification
@@ -10,11 +12,14 @@ namespace BookLand.Application.Features.Categories.Events
 
     }
 
-    public class CategoryDeletedEventHandler : INotificationHandler<CategoryDeletedEvent>
+    public class CategoryDeletedEventHandler(ILogger<CategoryDeletedEventHandler> logger) : INotificationHandler<CategoryDeletedEvent>
     {
+        private readonly ILogger<CategoryDeletedEventHandler> _logger = logger;
+
         public async ValueTask Handle(CategoryDeletedEvent notification, CancellationToken cancellationToken)
         {
-            Console.WriteLine("CategoryDeletedEvent: " + notification.CategoryId);
+            _logger.LogInformation("CategoryDeletedEvent received for CategoryId {CategoryId}", notification.CategoryId);
+            await Task.CompletedTask;
         }
     }
 }

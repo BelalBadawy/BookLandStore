@@ -5,6 +5,7 @@ using BookLand.Domain.Entities;
 using BookLand.Application.Interfaces.Common;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace BookLand.Infrastructure.Persistence.Contexts
 {
@@ -22,6 +23,7 @@ namespace BookLand.Infrastructure.Persistence.Contexts
         private readonly ICurrentUserService _currentUserService;
         private readonly IDateTimeService _dateTimeService;
         private IDbContextTransaction? _dbContextTransaction;
+        private static readonly JsonSerializerOptions OutboxSerializerOptions = new(JsonSerializerDefaults.Web);
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options,
             IConfiguration configuration,
@@ -39,6 +41,7 @@ namespace BookLand.Infrastructure.Persistence.Contexts
         public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<AuditTrail> AuditTrails => Set<AuditTrail>();
         public DbSet<LogUserActivity> LogUserActivities => Set<LogUserActivity>();
+        public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -167,6 +170,25 @@ namespace BookLand.Infrastructure.Persistence.Contexts
             return SaveChangesAsync();
         }
 
+        public void AddOutboxMessage<TNotification>(TNotification notification) where TNotification : class
+        {
+            if (notification == null)
+            {
+                throw new ArgumentNullException(nameof(notification));
+            }
+
+            var notificationType = notification.GetType();
+            var typeName = notificationType.AssemblyQualifiedName
+                ?? throw new InvalidOperationException($"Unable to resolve assembly-qualified name for {notificationType.FullName}.");
+
+            OutboxMessages.Add(new OutboxMessage
+            {
+                Type = typeName,
+                Payload = JsonSerializer.Serialize(notification, notificationType, OutboxSerializerOptions),
+                OccurredOnUtc = _dateTimeService.NowUtc
+            });
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // First: let IdentityDbContext configure all default Identity stuff
@@ -223,7 +245,16 @@ namespace BookLand.Infrastructure.Persistence.Contexts
             {
                 throw new InvalidOperationException("No transaction to commit.");
             }
-            await _dbContextTransaction.CommitAsync(cancellationToken);
+
+            try
+            {
+                await _dbContextTransaction.CommitAsync(cancellationToken);
+            }
+            finally
+            {
+                await _dbContextTransaction.DisposeAsync();
+                _dbContextTransaction = null;
+            }
         }
 
         public async Task RollbackTransaction(CancellationToken cancellationToken)
@@ -232,7 +263,16 @@ namespace BookLand.Infrastructure.Persistence.Contexts
             {
                 throw new InvalidOperationException("No transaction to rollback.");
             }
-            await _dbContextTransaction.RollbackAsync(cancellationToken);
+
+            try
+            {
+                await _dbContextTransaction.RollbackAsync(cancellationToken);
+            }
+            finally
+            {
+                await _dbContextTransaction.DisposeAsync();
+                _dbContextTransaction = null;
+            }
         }
 
         public override void Dispose()

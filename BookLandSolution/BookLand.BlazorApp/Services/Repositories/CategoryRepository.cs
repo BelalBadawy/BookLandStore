@@ -97,10 +97,10 @@ namespace BlazorApp.Services.Repositories
             return response;
         }
 
-        public async Task<ApiResponse<object>> CreateAsync(CategoryDto model)
+        public async Task<ApiResponse<int>> CreateAsync(CategoryDto model)
         {
             _logger.LogInformation("Creating new category: {Name}", model.Name);
-            var response = await _apiClient.PostAsync<object>("v1/categories", model);
+            var response = await _apiClient.PostAsync<int>("v1/categories", model);
 
             if (response.IsSuccessful)
             {
@@ -110,10 +110,10 @@ namespace BlazorApp.Services.Repositories
             return response;
         }
 
-        public async Task<ApiResponse<object>> UpdateAsync(UpdateCategoryDto model)
+        public async Task<ApiResponse> UpdateAsync(UpdateCategoryDto model)
         {
             _logger.LogInformation("Updating category ID: {Id}", model.Id);
-            var response = await _apiClient.PutAsync<object>("v1/categories", model);
+            var response = await _apiClient.PutAsync("v1/categories", model);
 
             if (response.IsSuccessful)
             {
@@ -123,10 +123,10 @@ namespace BlazorApp.Services.Repositories
             return response;
         }
 
-        public async Task<ApiResponse<object>> DeleteAsync(int id)
+        public async Task<ApiResponse> DeleteAsync(int id)
         {
             _logger.LogInformation("Deleting category ID: {Id}", id);
-            var response = await _apiClient.DeleteAsync<object>($"v1/categories/{id}");
+            var response = await _apiClient.DeleteAsync($"v1/categories/{id}");
 
             if (response.IsSuccessful)
             {
