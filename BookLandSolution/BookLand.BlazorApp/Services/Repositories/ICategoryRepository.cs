@@ -1,8 +1,8 @@
-using BookLand.BlazorApp.Models;
+﻿using BookLand.BlazorApp.Models;
 using BookLand.BlazorApp.Models.Categories;
 using BookLand.BlazorApp.Models.Pagination;
 
-namespace BlazorApp.Services.Repositories
+namespace BookLand.BlazorApp.Services.Repositories
 {
     public interface ICategoryRepository
     {

@@ -1,10 +1,10 @@
-using BookLand.BlazorApp.Models;
+﻿using BookLand.BlazorApp.Models;
 using BookLand.BlazorApp.Models.Categories;
 using BookLand.BlazorApp.Models.Pagination;
 using BookLand.BlazorApp.Services;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace BlazorApp.Services.Repositories
+namespace BookLand.BlazorApp.Services.Repositories
 {
     public class CategoryRepository : ICategoryRepository
     {

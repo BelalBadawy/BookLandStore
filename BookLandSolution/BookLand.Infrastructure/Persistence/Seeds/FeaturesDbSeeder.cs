@@ -1,5 +1,7 @@
-﻿
-using BookLand.Domain.Entities;
+﻿using BookLand.Domain.Entities;
+using BookLand.Domain.Enums;
+using BookLand.Infrastructure.Persistence.Contexts;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookLand.Infrastructure.Persistence.DbInitializers
 {
@@ -16,6 +18,7 @@ namespace BookLand.Infrastructure.Persistence.DbInitializers
         {
             await SeedMenusAsync();
             await SeedBookCategoriesAsync();
+            await SeedBannersAsync();
         }
 
         private async Task SeedMenusAsync()
@@ -240,6 +243,54 @@ namespace BookLand.Infrastructure.Persistence.DbInitializers
                 new Category { Name = "English Language", Slug = "english-language", ParentId = language.Id, SortOrder = 2 },
                 new Category { Name = "French Language", Slug = "french-language", ParentId = language.Id, SortOrder = 3 },
                 new Category { Name = "Dictionaries", Slug = "dictionaries", ParentId = language.Id, SortOrder = 4 }
+            );
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private async Task SeedBannersAsync()
+        {
+            if (await _dbContext.Banners.AnyAsync())
+                return;
+
+            _dbContext.Banners.AddRange(
+                new Banner
+                {
+                    Title = "Summer Reading Collection",
+                    Subtitle = "Refresh your bookshelf with our summer picks!",
+                    Description = "Discover the best books for your summer vacation.",
+                    ImagePath = "images/banners/summer-banner.jpg",
+                    DisplayOrder = 1,
+                    Url = "/category/fiction",
+                    Position = BannerPosition.HomeTop,
+                    PageTarget = BannerPageTarget.HomePage,
+                    IsActive = true,
+                    StartDate = DateTime.UtcNow.AddDays(-7),
+                    EndDate = DateTime.UtcNow.AddMonths(3)
+                },
+                new Banner
+                {
+                    Title = "Academic Excellence",
+                    Subtitle = "Up to 30% off on all textbooks",
+                    Description = "Back to school season is here. Get your textbooks ready.",
+                    ImagePath = "images/banners/academic-banner.jpg",
+                    DisplayOrder = 2,
+                    Url = "/category/academic-education",
+                    Position = BannerPosition.HomeMiddle,
+                    PageTarget = BannerPageTarget.HomePage,
+                    IsActive = true
+                },
+                new Banner
+                {
+                    Title = "Join Our Newsletter",
+                    Subtitle = "Stay updated with latest releases",
+                    ImagePath = "images/banners/newsletter-banner.jpg",
+                    DisplayOrder = 1,
+                    Url = "/newsletter-signup",
+                    Position = BannerPosition.Sidebar,
+                    PageTarget = BannerPageTarget.SpecificCategory,
+                    IsActive = true
+                }
             );
 
             await _dbContext.SaveChangesAsync();

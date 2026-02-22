@@ -1,4 +1,4 @@
-namespace BookLand.BlazorApp.Models.Categories
+﻿namespace BookLand.BlazorApp.Models.Categories
 {
     public record CategoryListAdminDto(
      int Id,

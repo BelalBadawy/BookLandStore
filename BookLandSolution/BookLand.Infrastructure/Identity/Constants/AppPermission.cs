@@ -47,6 +47,11 @@ namespace BookLand.Infrastructure.Identity.Constants
             new (AppService.Product, AppFeature.Categories, AppAction.Update, "Update Categories"),
             new (AppService.Product, AppFeature.Categories, AppAction.Delete, "Delete Categories"),
 
+            new (AppService.Website, AppFeature.Banners, AppAction.Create,  "Create Banners"),
+            new (AppService.Website, AppFeature.Banners, AppAction.Read, "Read Banners"),
+            new (AppService.Website, AppFeature.Banners, AppAction.Update, "Update Banners"),
+            new (AppService.Website, AppFeature.Banners, AppAction.Delete, "Delete Banners"),
+
         ];
 
         public static IReadOnlyList<AppPermission> AllPermissions { get; } =

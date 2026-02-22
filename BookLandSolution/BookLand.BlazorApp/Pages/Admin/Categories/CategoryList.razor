@@ -1,13 +1,7 @@
-@page "/admin/categories"
+﻿@page "/admin/categories"
 @layout AdminLayout
-@using BlazorApp.Models.Categories
-@using BlazorApp.Models.Pagination
-@using BlazorApp.Services
-@using BlazorApp.Constants
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.QuickGrid
-@using global::BlazorApp.Services
-@using global::BlazorApp.Services.Repositories
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager Navigation
 @inject AssetLoaderService AssetLoader
@@ -190,16 +184,16 @@
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Read))
+        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Read))
         {
             await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to view Categories.");
             Navigation.NavigateTo("/");
             return;
         }
 
-        canUpdate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Update);
-        canDelete = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Delete);
-        canCreate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Create);
+        canUpdate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Update);
+        canDelete = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Delete);
+        canCreate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Create);
 
         providerDelegate = (req) => categoryProvider(req);
     }

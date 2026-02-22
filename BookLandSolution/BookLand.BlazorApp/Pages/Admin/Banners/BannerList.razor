@@ -1,0 +1,294 @@
+﻿@page "/admin/banners"
+@attribute [Authorize(Roles = "Admin")]
+@using BookLand.BlazorApp.Models.Banners
+@using BookLand.BlazorApp.Models.Pagination
+@using BookLand.BlazorApp.Services.Repositories
+@using BookLand.BlazorApp.Constants
+@inject IBannerRepository BannerRepository
+@inject NavigationManager Navigation
+@inject ILoggingService Logger
+
+<PageTitle>Banner Management - BookLand Admin</PageTitle>
+
+<div class="col-xl-12 col-lg-12">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0 text-primary">
+                <i class="bi bi-image-fill me-2"></i>Banner Management
+            </h4>
+            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Create)">
+                <button class="btn btn-primary d-flex align-items-center" @onclick="CreateBanner">
+                    <i class="bi bi-plus-lg me-2"></i>Create New Banner
+                </button>
+            </AuthorizeView>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-start-0 bg-light" placeholder="Search by title or subtitle..." 
+                               @bind="PagedRequest.SearchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex justify-content-end align-items-center">
+                    <div class="form-check form-switch me-3">
+                        <input class="form-check-input" type="checkbox" id="activeOnly" @bind="ActiveOnly" @bind:after="ReloadData">
+                        <label class="form-check-label" for="activeOnly">Active Only</label>
+                    </div>
+                    <span class="text-muted small">Showing @PagedResult?.Data.Count of @PagedResult?.TotalCount items</span>
+                </div>
+            </div>
+
+            @if (IsLoading)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading banners...</p>
+                </div>
+            }
+            else if (PagedResult == null || PagedResult.TotalCount == 0)
+            {
+                <div class="text-center py-5 bg-light rounded-3">
+                    <i class="bi bi-image text-muted display-1"></i>
+                    <h5 class="mt-3">No banners found</h5>
+                    <p class="text-muted">Try adjusting your search or create a new banner.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle custom-table">
+                        <thead class="table-light text-uppercase small fw-bold text-muted">
+                            <tr>
+                                <th style="width: 80px;">Order</th>
+                                <th>Banner Preview</th>
+                                <th>Details</th>
+                                <th>Position</th>
+                                <th>Date Range</th>
+                                <th>Status</th>
+                                <th class="text-end" style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var banner in PagedResult.Data)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@banner.DisplayOrder</span>
+                                    </td>
+                                    <td>
+                                        <div class="banner-preview-wrapper rounded overflow-hidden shadow-sm" style="width: 150px; height: 60px; background: #eee;">
+                                            <img src="@GetImageUrl(banner.ImagePath)" alt="@banner.Title" class="w-100 h-100 object-fit-cover" 
+                                                 onerror="this.src='images/placeholder-banner.jpg'; this.onerror=null;" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">@banner.Title</div>
+                                        @if (!string.IsNullOrEmpty(banner.Subtitle))
+                                        {
+                                            <div class="small text-muted text-truncate" style="max-width: 250px;">@banner.Subtitle</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle">@banner.Position</span>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            @if (banner.StartDate.HasValue || banner.EndDate.HasValue)
+                                            {
+                                                <div><i class="bi bi-calendar-event me-1"></i> @(banner.StartDate?.ToShortDateString() ?? "Start")</div>
+                                                <div class="text-muted"><i class="bi bi-arrow-right me-1"></i> @(banner.EndDate?.ToShortDateString() ?? "End")</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Always visible</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (banner.IsActive)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center px-3">
+                                                <span class="dot bg-success me-2"></span> Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center px-3">
+                                                <span class="dot bg-danger me-2"></span> Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group shadow-sm rounded">
+                                            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Update)">
+                                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditBanner(banner.Id)" title="Edit">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+                                            </AuthorizeView>
+                                            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Delete)">
+                                                <button class="btn btn-sm btn-outline-danger" @onclick="() => ConfirmDelete(banner)" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </AuthorizeView>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="small text-muted">
+                        Page @PagedRequest.PageNumber of @PagedResult.TotalPages
+                    </div>
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(PagedRequest.PageNumber == 1 ? "disabled" : "")">
+                                <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(PagedRequest.PageNumber - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            @for (int i = 1; i <= PagedResult.TotalPages; i++)
+                            {
+                                var pageIndex = i;
+                                <li class="page-item @(PagedRequest.PageNumber == pageIndex ? "active" : "")">
+                                    <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(pageIndex)">@pageIndex</a>
+                                </li>
+                            }
+                            <li class="page-item @(PagedRequest.PageNumber == PagedResult.TotalPages ? "disabled" : "")">
+                                <a class="page-link" href="javascript:void(0)" @onclick="() => ChangePage(PagedRequest.PageNumber + 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-table thead th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        vertical-align: middle;
+    }
+    .custom-table tbody tr:hover {
+        background-color: #f1f4f9;
+        transition: background-color 0.2s ease;
+    }
+    .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .object-fit-cover {
+        object-fit: cover;
+    }
+    .bg-info-subtle { background-color: #e0f7fa !important; }
+    .bg-success-subtle { background-color: #e8f5e9 !important; }
+    .bg-danger-subtle { background-color: #ffebee !important; }
+    .text-info { color: #00acc1 !important; }
+    .text-success { color: #2e7d32 !important; }
+    .text-danger { color: #c62828 !important; }
+    .border-info-subtle { border-color: #b2ebf2 !important; }
+    .border-success-subtle { border-color: #c8e6c9 !important; }
+    .border-danger-subtle { border-color: #ffcdd2 !important; }
+</style>
+
+@code {
+    private PagedResult<BannerResponse>? PagedResult;
+    private PagedFilterRequest PagedRequest = new() { PageSize = 10, SortBy = "DisplayOrder", SortDirection = "asc" };
+    private bool IsLoading = true;
+    private bool ActiveOnly;
+    private System.Timers.Timer? _searchTimer;
+
+    [Inject] public IApiClient ApiClient { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadData();
+    }
+
+    private async Task ReloadData()
+    {
+        IsLoading = true;
+        StateHasChanged();
+
+        PagedRequest.IsActive = ActiveOnly ? true : null;
+        var response = await BannerRepository.GetBannersPagedAdminAsync(PagedRequest);
+
+        if (response.IsSuccessful)
+        {
+            PagedResult = response.Data;
+        }
+        else
+        {
+            Logger.LogError(null, "Failed to load banners: {Message}", response.Message);
+            // Handle error (e.g., show notification)
+        }
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    private async Task HandleSearch()
+    {
+        _searchTimer?.Stop();
+        _searchTimer = new System.Timers.Timer(500);
+        _searchTimer.Elapsed += async (s, e) =>
+        {
+            _searchTimer.Stop();
+            PagedRequest.PageNumber = 1;
+            await InvokeAsync(ReloadData);
+        };
+        _searchTimer.Start();
+    }
+
+    private async Task ChangePage(int page)
+    {
+        if (page < 1 || (PagedResult != null && page > PagedResult.TotalPages)) return;
+        PagedRequest.PageNumber = page;
+        await ReloadData();
+    }
+
+    private void CreateBanner()
+    {
+        Navigation.NavigateTo("/admin/banners/create");
+    }
+
+    private void EditBanner(int id)
+    {
+        Navigation.NavigateTo($"/admin/banners/edit/{id}");
+    }
+
+    private async Task ConfirmDelete(BannerResponse banner)
+    {
+        // Simple confirm for now
+        var confirmed = await Task.FromResult(true); // Replace with a real modal/JS confirm
+        if (confirmed)
+        {
+            var response = await BannerRepository.DeleteAsync(banner.Id);
+            if (response.IsSuccessful)
+            {
+                await ReloadData();
+            }
+        }
+    }
+
+    private string GetImageUrl(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "images/placeholder-banner.jpg";
+        if (path.StartsWith("http")) return path;
+        
+        var baseUrl = ApiClient.BaseUrl.TrimEnd('/');
+        return $"{baseUrl}/{path.TrimStart('/')}";
+    }
+}

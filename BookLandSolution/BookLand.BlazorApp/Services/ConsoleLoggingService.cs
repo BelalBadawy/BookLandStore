@@ -1,4 +1,4 @@
-namespace BookLand.BlazorApp.Services
+﻿namespace BookLand.BlazorApp.Services
 {
     /// <summary>
     /// Console-based logging service for browser console output.

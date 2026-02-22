@@ -1,8 +1,8 @@
-using BlazorApp;
-using BlazorApp.Services;
+﻿
 using BookLand.BlazorApp;
 using BookLand.BlazorApp.Providers;
 using BookLand.BlazorApp.Services;
+using BookLand.BlazorApp.Services.Repositories;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -66,12 +66,8 @@ builder.Services.AddScoped<ITokenProvider, LocalStorageTokenProvider>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 
 // Register repositories
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.IMenuRepository, BlazorApp.Services.Repositories.MenuRepository>();
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.IBannerRepository, BlazorApp.Services.Repositories.BannerRepository>();
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.IProductRepository, BlazorApp.Services.Repositories.ProductRepository>();
-builder.Services.AddScoped<BlazorApp.Services.Repositories.ICategoryRepository, BlazorApp.Services.Repositories.CategoryRepository>();
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.ITagRepository, BlazorApp.Services.Repositories.TagRepository>();
-//builder.Services.AddScoped<BlazorApp.Services.Repositories.IAttributeRepository, BlazorApp.Services.Repositories.AttributeRepository>();
+builder.Services.AddScoped<IBannerRepository, BannerRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 // Register Blazored LocalStorage for browser storage access
 builder.Services.AddLocalStorageServices();

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using BookLand.BlazorApp.Services;
 
-namespace BlazorApp.Services
+namespace BookLand.BlazorApp.Services
 {
 
     /// <summary>

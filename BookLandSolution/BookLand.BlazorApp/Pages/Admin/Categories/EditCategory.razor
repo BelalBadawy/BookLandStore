@@ -1,11 +1,6 @@
-@page "/admin/categories/edit/{Id:int}"
+﻿@page "/admin/categories/edit/{Id:int}"
 @layout AdminLayout
-@using BlazorApp.Models.Categories
-@using BlazorApp.Services
-@using BlazorApp.Constants
 @using Microsoft.AspNetCore.Components.Authorization
-@using global::BlazorApp.Services
-@using global::BlazorApp.Services.Repositories
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager Navigation
 @inject AssetLoaderService AssetLoader
@@ -136,8 +131,8 @@
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        var canReadCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Read);
-        var canUpdateCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Update);
+        var canReadCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Read);
+        var canUpdateCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Update);
 
         if (!canReadCategories || !canUpdateCategories)
         {

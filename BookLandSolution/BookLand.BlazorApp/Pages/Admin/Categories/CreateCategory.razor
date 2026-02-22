@@ -1,11 +1,6 @@
-@page "/admin/categories/create"
+﻿@page "/admin/categories/create"
 @layout AdminLayout
-@using BlazorApp.Models.Categories
-@using BlazorApp.Services
-@using BlazorApp.Constants
 @using Microsoft.AspNetCore.Components.Authorization
-@using global::BlazorApp.Services
-@using global::BlazorApp.Services.Repositories
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager Navigation
 @inject AssetLoaderService AssetLoader
@@ -113,7 +108,7 @@
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Categories.Create))
+        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Create))
         {
             await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to create categories.");
             Navigation.NavigateTo("/admin/categories");

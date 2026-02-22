@@ -1,48 +1,33 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+using BookLand.Domain.Enums;
+
 namespace BookLand.Domain.Entities
 {
-    /// <summary>
-    /// Represents a banner displayed on the website.
-    /// </summary>
     public class Banner : BaseEntity<int>, IFullEntity
     {
-        /// <summary>
-        /// Main title of the banner.
-        /// </summary>
-        [StringLength(200)]
-        public string? Title { get; set; }
-
-        /// <summary>
-        /// Secondary text or description for the banner.
-        /// </summary>
-        [StringLength(1000)]
-        public string? SubTitle { get; set; }
-
-        /// <summary>
-        /// Path or filename of the banner image.
-        /// </summary>
-        [StringLength(50)]
-        public string? ImageName { get; set; }
-
-        /// <summary>
-        /// Display priority for ordering banners.
-        /// </summary>
-        public short? Priority { get; set; }
-
-        /// <summary>
-        /// Optional link associated with the banner.
-        /// </summary>
         [StringLength(100)]
-        public string? Link { get; set; }
+        public string Title { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Target location/slot where the banner should be displayed.
-        /// </summary>
-        [StringLength(50)]
-        public string? Position { get; set; }
+        public string ImagePath { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Indicates if the banner is active and should be displayed.
-        /// </summary>
+        [StringLength(150)]
+        public string? Subtitle { get; set; }
+
+        [StringLength(500)]
+        public string? Description { get; set; }
+
+        public string Url { get; set; } = string.Empty;
+
+        public int DisplayOrder { get; set; }
+
+        public BannerPosition Position { get; set; }
+
+        public BannerPageTarget PageTarget { get; set; }
+
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         public bool SoftDeleted { get; set; }

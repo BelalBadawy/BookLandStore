@@ -1,4 +1,4 @@
-namespace BookLand.BlazorApp.Services
+﻿namespace BookLand.BlazorApp.Services
 {
     /// <summary>
     /// Defines the contract for application logging.
