@@ -7,6 +7,8 @@
 @inject IBannerRepository BannerRepository
 @inject NavigationManager Navigation
 @inject ILoggingService Logger
+@inject AuthenticationStateProvider AuthStateProvider
+@inject AssetLoaderService AssetLoader
 
 <PageTitle>Banner Management - BookLand Admin</PageTitle>
 
@@ -16,11 +18,12 @@
             <h4 class="card-title mb-0 text-primary">
                 <i class="bi bi-image-fill me-2"></i>Banner Management
             </h4>
-            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Create)">
+            @if (canCreate)
+            {
                 <button class="btn btn-primary d-flex align-items-center" @onclick="CreateBanner">
                     <i class="bi bi-plus-lg me-2"></i>Create New Banner
                 </button>
-            </AuthorizeView>
+            }
         </div>
         <div class="card-body">
             <div class="row mb-4">
@@ -124,16 +127,18 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="btn-group shadow-sm rounded">
-                                            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Update)">
+                                            @if (canUpdate)
+                                            {
                                                 <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditBanner(banner.Id)" title="Edit">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </button>
-                                            </AuthorizeView>
-                                            <AuthorizeView Permissions="@(AppPermissions.Website.Banners.Delete)">
+                                            }
+                                            @if (canDelete)
+                                            {
                                                 <button class="btn btn-sm btn-outline-danger" @onclick="() => ConfirmDelete(banner)" title="Delete">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
-                                            </AuthorizeView>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -210,10 +215,30 @@
     private bool ActiveOnly;
     private System.Timers.Timer? _searchTimer;
 
+    private bool canCreate = false;
+    private bool canUpdate = false;
+    private bool canDelete = false;
+
     [Inject] public IApiClient ApiClient { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        // Check read permission
+        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Website.Banners.Read))
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to view Banners.");
+            Navigation.NavigateTo("/admin");
+            return;
+        }
+
+        // Set action permissions
+        canCreate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Website.Banners.Create);
+        canUpdate = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Website.Banners.Update);
+        canDelete = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Website.Banners.Delete);
+
         await ReloadData();
     }
 
@@ -271,14 +296,29 @@
 
     private async Task ConfirmDelete(BannerResponse banner)
     {
-        // Simple confirm for now
-        var confirmed = await Task.FromResult(true); // Replace with a real modal/JS confirm
+        if (!canDelete)
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to delete banners.");
+            return;
+        }
+
+        var confirmed = await AssetLoader.ShowConfirmAsync(
+            "Delete Banner?",
+            $"Are you sure you want to delete '{banner.Title}'? This action cannot be undone.",
+            "Yes, delete it",
+            "Cancel");
+
         if (confirmed)
         {
             var response = await BannerRepository.DeleteAsync(banner.Id);
             if (response.IsSuccessful)
             {
+                await AssetLoader.ShowSuccessAsync("Banner deleted successfully.");
                 await ReloadData();
+            }
+            else
+            {
+                await AssetLoader.ShowErrorAsync(response.Message ?? "Failed to delete banner.");
             }
         }
     }
