@@ -9,13 +9,19 @@ namespace BookLand.Application.Features.Banners.Queries.GetBannerById
     {
         public async ValueTask<IResponseWrapper<BannerResponse>> Handle(GetBannerByIdQuery request, CancellationToken ct)
         {
+            var now = dateTimeService.NowUtc;
             var cacheKey = BannerCacheKeys.GetById(request.Id);
             if (cacheService.TryGet<BannerResponse>(cacheKey, out var cachedResponse))
             {
-                return ResponseWrapper<BannerResponse>.Success(cachedResponse);
+                if ((cachedResponse.StartDate == null || now >= cachedResponse.StartDate) &&
+                    (cachedResponse.EndDate == null || now <= cachedResponse.EndDate))
+                {
+                    return ResponseWrapper<BannerResponse>.Success(cachedResponse);
+                }
+
+                cacheService.Remove(cacheKey);
             }
 
-            var now = dateTimeService.NowUtc;
             var entity = await context.Banners
                 .AsNoTracking()
                 .Where(x => x.IsActive)

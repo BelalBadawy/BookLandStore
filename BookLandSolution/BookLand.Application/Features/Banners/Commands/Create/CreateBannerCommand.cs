@@ -31,28 +31,40 @@ namespace BookLand.Application.Features.Banners.Commands.Create
         {
             var entity = request.Adapt<Banner>();
 
-            // Handle file upload
-            if (request.Image != null)
+            string? createdFilePath = null;
+            try
             {
-                var fName = Guid.NewGuid().ToString() + Path.GetExtension(request.Image.FileName);
-                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "banners", fName);
-
-                var dir = Path.GetDirectoryName(filePath);
-                if (!Directory.Exists(dir))
+                // Handle file upload
+                if (request.Image != null)
                 {
-                    Directory.CreateDirectory(dir!);
+                    var fName = Guid.NewGuid().ToString() + Path.GetExtension(request.Image.FileName);
+                    createdFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "banners", fName);
+
+                    var dir = Path.GetDirectoryName(createdFilePath);
+                    if (!Directory.Exists(dir))
+                    {
+                        Directory.CreateDirectory(dir!);
+                    }
+
+                    using (var stream = new FileStream(createdFilePath, FileMode.Create))
+                    {
+                        await request.Image.CopyToAsync(stream, ct);
+                    }
+
+                    entity.ImagePath = $"/images/banners/{fName}";
                 }
 
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await request.Image.CopyToAsync(stream, ct);
-                }
-
-                entity.ImagePath = $"/images/banners/{fName}";
+                await context.Banners.AddAsync(entity, ct);
+                await context.SaveChangesAsync(ct);
             }
-
-            await context.Banners.AddAsync(entity, ct);
-            await context.SaveChangesAsync(ct);
+            catch (Exception ex)
+            {
+                if (createdFilePath != null && File.Exists(createdFilePath))
+                {
+                    File.Delete(createdFilePath);
+                }
+                return ResponseWrapper.Fail($"Failed to create banner: {ex.Message}");
+            }
 
             foreach (var key in BannerCacheKeys.All)
             {

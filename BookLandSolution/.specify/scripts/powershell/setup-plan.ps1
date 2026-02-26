@@ -24,8 +24,20 @@ if ($Help) {
 $paths = Get-FeaturePathsEnv
 
 # Check if we're on a proper feature branch (only for git repos)
-if (-not (Test-FeatureBranch -Branch $paths.CURRENT_BRANCH -HasGit $paths.HAS_GIT)) { 
-    exit 1 
+$branchResult = if ($Json) { 
+    $res = Test-FeatureBranch -Branch $paths.CURRENT_BRANCH -HasGit $paths.HAS_GIT 2>$null | Out-Null
+    # Since we can't easily get the return value after Out-Null, let's just re-run the check logic
+    if ($paths.HAS_GIT) { $paths.CURRENT_BRANCH -match '^[0-9]{3}-' } else { $true }
+} else { 
+    $res = Test-FeatureBranch -Branch $paths.CURRENT_BRANCH -HasGit $paths.HAS_GIT
+    if ($res -is [array]) { $res[-1] } else { $res }
+}
+
+if (-not $branchResult) {
+    if ($Json) {
+        @{ error = "Not on a valid feature branch. Current branch: $($paths.CURRENT_BRANCH)" } | ConvertTo-Json -Compress
+    }
+    exit 1
 }
 
 # Ensure the feature directory exists
@@ -35,9 +47,13 @@ New-Item -ItemType Directory -Path $paths.FEATURE_DIR -Force | Out-Null
 $template = Join-Path $paths.REPO_ROOT '.specify/templates/plan-template.md'
 if (Test-Path $template) { 
     Copy-Item $template $paths.IMPL_PLAN -Force
-    Write-Output "Copied plan template to $($paths.IMPL_PLAN)"
+    if (-not $Json) {
+        Write-Output "Copied plan template to $($paths.IMPL_PLAN)"
+    }
 } else {
-    Write-Warning "Plan template not found at $template"
+    if (-not $Json) {
+        Write-Warning "Plan template not found at $template"
+    }
     # Create a basic plan file if template doesn't exist
     New-Item -ItemType File -Path $paths.IMPL_PLAN -Force | Out-Null
 }

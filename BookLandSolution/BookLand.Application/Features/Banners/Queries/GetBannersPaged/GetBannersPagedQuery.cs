@@ -14,13 +14,14 @@ namespace BookLand.Application.Features.Banners.Queries.GetBannersPaged
         public async ValueTask<IResponseWrapper<PagedResult<BannerResponse>>> Handle(GetBannersPagedQuery request, CancellationToken ct)
         {
             var pagedFilter = request.PagedFilterRequest;
-            var cacheKey = BannerCacheKeys.GetPaged(pagedFilter.ToString() ?? "");
+            var now = dateTimeService.NowUtc;
+            var timeBucket = now.Ticks / TimeSpan.FromMinutes(1).Ticks;
+            var cacheKey = BannerCacheKeys.GetPaged($"{pagedFilter}_{timeBucket}");
+
             if (cacheService.TryGet<PagedResult<BannerResponse>>(cacheKey, out var cachedResponse))
             {
                 return ResponseWrapper<PagedResult<BannerResponse>>.Success(cachedResponse);
             }
-
-            var now = dateTimeService.NowUtc;
             var query = context.Banners.AsNoTracking()
                 .Where(x => x.IsActive)
                 .Where(x => (x.StartDate == null || now >= x.StartDate) && (x.EndDate == null || now <= x.EndDate));

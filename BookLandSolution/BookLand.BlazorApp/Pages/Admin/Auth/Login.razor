@@ -169,7 +169,7 @@
         {
             // Unexpected error during login
             Logger.LogError(ex, "Exception during login for user: {Email}", loginModel.Email);
-            await AssetLoader.ShowErrorAsync($"An error occurred: {ex.Message}");
+            await AssetLoader.ShowErrorAsync("An unexpected error occurred during login. Please try again later.");
         }
         finally
         {

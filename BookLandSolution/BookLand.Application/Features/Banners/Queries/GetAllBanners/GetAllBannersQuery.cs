@@ -9,13 +9,14 @@ namespace BookLand.Application.Features.Banners.Queries.GetAllBanners
     {
         public async ValueTask<IResponseWrapper<List<BannerResponse>>> Handle(GetAllBannersQuery request, CancellationToken ct)
         {
-            var cacheKey = BannerCacheKeys.GetAll;
+            var now = dateTimeService.NowUtc;
+            var timeBucket = now.Ticks / TimeSpan.FromMinutes(5).Ticks;
+            var cacheKey = $"{BannerCacheKeys.GetAll}_{timeBucket}";
+
             if (cacheService.TryGet<List<BannerResponse>>(cacheKey, out var cachedResponse))
             {
                 return ResponseWrapper<List<BannerResponse>>.Success(cachedResponse);
             }
-
-            var now = dateTimeService.NowUtc;
             var items = await context.Banners
                 .AsNoTracking()
                 .Where(x => x.IsActive)
