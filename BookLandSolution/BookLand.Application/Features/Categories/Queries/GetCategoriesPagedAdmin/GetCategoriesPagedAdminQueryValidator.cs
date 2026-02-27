@@ -1,6 +1,6 @@
 using BookLand.Application.Dtos.Pagination;
 
-namespace BookLand.Application.Features.Categories.Queries.GetCategoriesAdminPaged
+namespace BookLand.Application.Features.Categories.Queries.GetCategoriesPagedAdmin
 {
     public class GetCategoriesPagedAdminQueryValidator : AbstractValidator<GetCategoriesPagedAdminQuery>
     {

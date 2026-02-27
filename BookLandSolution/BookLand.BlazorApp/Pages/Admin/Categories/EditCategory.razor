@@ -1,14 +1,12 @@
-@page "/admin/categories/edit/{Id:int}"
+﻿@page "/admin/categories/edit/{Id:int}"
 @layout AdminLayout
-@using BlazorApp.Models.Categories
-@using BlazorApp.Services
-@using global::BlazorApp.Services
-@using global::BlazorApp.Services.Repositories
+@using Microsoft.AspNetCore.Components.Authorization
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager Navigation
 @inject AssetLoaderService AssetLoader
 @inject ILoggingService Logger
 @inject IJSRuntime JSRuntime
+@inject AuthenticationStateProvider AuthStateProvider
 
 <section class="content-inner shop-account">
     <div class="row justify-content-center">
@@ -34,7 +32,7 @@
                                 {
                                     <div class="text-center py-5">
                                         <i class="bi bi-exclamation-circle display-1 text-warning"></i>
-                                        <p class="mt-3 text-muted">Category not found.</p>
+                                        <p class="mt-3 text-muted">Category not found or has been deleted.</p>
                                         <button class="btn btn-outline-secondary" @onclick="HandleCancel">
                                             <i class="bi bi-arrow-left"></i> Back to List
                                         </button>
@@ -53,8 +51,8 @@
                                         </div>
 
                                         <div class="mb-3">
-                                            <label for="slug" class="form-label">Slug</label>
-                                            <InputText id="slug" class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
+                                            <label for="slug" class="form-label">Slug <span class="text-danger">*</span></label>
+                                            <InputText id="slug" class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly slug" />
                                             <ValidationMessage For="@(() => category.Slug)" />
                                         </div>
 
@@ -130,12 +128,28 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        var canReadCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Read);
+        var canUpdateCategories = user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Update);
+
+        if (!canReadCategories || !canUpdateCategories)
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to edit categories.");
+            Navigation.NavigateTo("/admin/categories");
+            return;
+        }
+
         await LoadDataAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+        }
     }
 
     private async Task LoadDataAsync()

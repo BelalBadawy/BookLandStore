@@ -1,4 +1,4 @@
-namespace BookLand.BlazorApp.Models.Account
+﻿namespace BookLand.BlazorApp.Models.Account
 {
     /// <summary>
     /// Represents a request to reset a user's password using a reset token.

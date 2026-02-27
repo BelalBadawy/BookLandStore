@@ -2,6 +2,8 @@
 using BookLand.Application.Features.Roles.Commands;
 using BookLand.Application.Features.Roles.Queries;
 
+using BookLand.API.Extensions;
+
 namespace WebApi.Endpoints;
 
 public static class RoleEndpoints
@@ -15,7 +17,7 @@ public static class RoleEndpoints
         group.MapPost("/", async (CreateRoleRequest request, ISender sender) =>
         {
             var response = await sender.Send(new CreateRoleCommand { CreateRole = request });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Create))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -23,7 +25,7 @@ public static class RoleEndpoints
         group.MapGet("all", async (ISender sender) =>
         {
             var response = await sender.Send(new GetRolesQuery());
-            return response.IsSuccessful ? Results.Ok(response) : Results.NotFound(response);
+            return response.ToApiResult(failureCode: StatusCodes.Status404NotFound);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Read))
           .Produces<IResponseWrapper<List<RoleResponse>>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status404NotFound);
@@ -31,7 +33,7 @@ public static class RoleEndpoints
         group.MapPut("/", async (UpdateRoleRequest updateRole, ISender sender) =>
         {
             var response = await sender.Send(new UpdateRoleCommand { UpdateRole = updateRole });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Update))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -39,7 +41,7 @@ public static class RoleEndpoints
         group.MapGet("{roleId:int}", async (int roleId, ISender sender) =>
         {
             var response = await sender.Send(new GetRoleByIdQuery { RoleId = roleId });
-            return response.IsSuccessful ? Results.Ok(response) : Results.NotFound(response);
+            return response.ToApiResult(failureCode: StatusCodes.Status404NotFound);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Read))
           .Produces<IResponseWrapper<RoleResponse>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status404NotFound);
@@ -47,7 +49,7 @@ public static class RoleEndpoints
         group.MapDelete("{roleId:int}", async (int roleId, ISender sender) =>
         {
             var response = await sender.Send(new DeleteRoleCommand { RoleId = roleId });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Delete))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -55,7 +57,7 @@ public static class RoleEndpoints
         group.MapGet("permissions/{roleId:int}", async (int roleId, ISender sender) =>
         {
             var response = await sender.Send(new GetPermissionsQuery { RoleId = roleId });
-            return response.IsSuccessful ? Results.Ok(response) : Results.NotFound(response);
+            return response.ToApiResult(failureCode: StatusCodes.Status404NotFound);
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Read))
           .Produces<IResponseWrapper<RoleClaimResponse>>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status404NotFound);
@@ -63,7 +65,7 @@ public static class RoleEndpoints
         group.MapPut("update-permissions", async (UpdateRoleClaimsRequest request, ISender sender) =>
         {
             var response = await sender.Send(new UpdateRolePermissionsCommand { UpdateRoleClaims = request });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         }).RequireAuthorization(AppPermission.NameFor(AppService.Identity, AppFeature.Roles, AppAction.Update))
           .Produces<IResponseWrapper>(StatusCodes.Status200OK)
           .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);

@@ -24,6 +24,20 @@ namespace BookLand.Application.Features.Categories.Commands.Update
             RuleFor(x => x.SortOrder)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("SortOrder must be greater than or equal to 0.");
+
+            RuleFor(x => x.ParentId)
+                .GreaterThan(0)
+                .When(x => x.ParentId.HasValue)
+                .WithMessage("Parent category id must be greater than 0.");
+
+            RuleFor(x => x)
+                .Must(x => !x.ParentId.HasValue || x.ParentId.Value != x.Id)
+                .WithMessage("A category cannot be its own parent.");
+
+            RuleFor(x => x.RowVersion)
+                .NotNull()
+                .Must(rowVersion => rowVersion is { Length: > 0 })
+                .WithMessage("RowVersion is required for concurrency checks.");
         }
     }
 }

@@ -1,0 +1,117 @@
+﻿@page "/admin/banners/edit/{Id:int}"
+@attribute [Authorize(Roles = "Admin")]
+@using BookLand.BlazorApp.Models.Banners
+@using BookLand.BlazorApp.Services.Repositories
+@using BookLand.BlazorApp.Constants
+@inject IBannerRepository BannerRepository
+@inject NavigationManager Navigation
+@inject ILoggingService Logger
+
+<PageTitle>Edit Banner - BookLand Admin</PageTitle>
+
+<div class="col-xl-12 col-lg-12">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/admin/banners">Banners</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit Banner</li>
+            </ol>
+        </nav>
+        <h2 class="text-primary fw-bold">Edit Banner: @(banner?.Title ?? "Loading...")</h2>
+        <p class="text-muted">Update existing banner details, image, or display settings.</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (banner == null)
+    {
+        <div class="alert alert-danger shadow-sm border-0">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> Banner not found or error loading data.
+            <button class="btn btn-sm btn-outline-danger ms-3" @onclick="HandleCancel">Back to List</button>
+        </div>
+    }
+    else
+    {
+        <BannerForm Banner="@banner" 
+                    SubmitButtonText="Save Changes" 
+                    IsSubmitting="@isSubmitting" 
+                    OnValidSubmit="HandleSubmit" 
+                    OnCancel="HandleCancel" 
+                    OnFileSelected="HandleFileSelected" />
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private BannerResponse? banner;
+    private IBrowserFile? selectedFile;
+    private bool isSubmitting;
+    private bool isLoading = true;
+
+    [Inject] public AssetLoaderService AssetLoader { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBanner();
+    }
+
+    private async Task LoadBanner()
+    {
+        isLoading = true;
+        var response = await BannerRepository.GetByIdAdminAsync(Id);
+        if (response.IsSuccessful)
+        {
+            banner = response.Data;
+        }
+        else
+        {
+            await AssetLoader.ShowErrorAsync(response.Message ?? "Failed to load banner details.");
+        }
+        isLoading = false;
+    }
+
+    private void HandleFileSelected(IBrowserFile? file)
+    {
+        selectedFile = file;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (banner == null) return;
+
+        isSubmitting = true;
+        try
+        {
+            var response = await BannerRepository.UpdateAsync(banner, selectedFile);
+            if (response.IsSuccessful)
+            {
+                await AssetLoader.ShowSuccessAsync("Banner updated successfully!");
+                Navigation.NavigateTo("/admin/banners");
+            }
+            else
+            {
+                await AssetLoader.ShowErrorAsync(response.Message ?? "Failed to update banner.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating banner");
+            await AssetLoader.ShowErrorAsync("An unexpected error occurred.");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void HandleCancel()
+    {
+        Navigation.NavigateTo("/admin/banners");
+    }
+}

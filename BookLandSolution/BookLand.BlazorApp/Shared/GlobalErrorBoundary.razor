@@ -1,4 +1,4 @@
-@using BlazorApp.Services
+﻿@using BookLand.BlazorApp.Services
 @using Microsoft.AspNetCore.Components.Web
 @inherits ErrorBoundaryBase
 @inject ILoggingService Logger
@@ -92,12 +92,6 @@ else
 }
 
 @code {
-    /// <summary>
-    /// The child content to render when no error has occurred.
-    /// </summary>
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
-
     /// <summary>
     /// Whether to show technical error details.
     /// Should be true in development, false in production.

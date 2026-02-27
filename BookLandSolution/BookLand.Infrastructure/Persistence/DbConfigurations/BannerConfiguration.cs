@@ -1,4 +1,5 @@
 using BookLand.Domain.Entities;
+using BookLand.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,34 +15,52 @@ namespace BookLand.Infrastructure.Persistence.DbConfigurations
 
             builder.Property(x => x.Id)
                 .IsRequired()
-                .ValueGeneratedOnAdd()
-                .HasColumnType("int");
+                .ValueGeneratedOnAdd();
 
             builder.Property(x => x.Title)
-                .HasMaxLength(200)
-                .HasColumnType("nvarchar(200)");
+                .IsRequired()
+                .HasMaxLength(100);
 
-            builder.Property(x => x.SubTitle)
-                .HasMaxLength(1000)
-                .HasColumnType("nvarchar(1000)");
+            builder.Property(x => x.ImagePath)
+                .IsRequired();
 
-            builder.Property(x => x.ImageName)
-                .HasMaxLength(50)
-                .HasColumnType("nvarchar(50)");
+            builder.Property(x => x.Subtitle)
+                .HasMaxLength(150);
 
-            builder.Property(x => x.Priority);
+            builder.Property(x => x.Description)
+                .HasMaxLength(500);
 
-            builder.Property(x => x.Link)
-                .HasMaxLength(100)
-                .HasColumnType("nvarchar(100)");
+            builder.Property(x => x.Url)
+                .IsRequired();
+
+            builder.Property(x => x.DisplayOrder)
+                .IsRequired();
 
             builder.Property(x => x.Position)
-                .HasMaxLength(50)
-                .HasColumnType("nvarchar(50)");
+                .IsRequired()
+                .HasConversion<int>();
+
+            builder.Property(x => x.PageTarget)
+                .IsRequired()
+                .HasConversion<int>();
+
+            builder.Property(x => x.StartDate);
+
+            builder.Property(x => x.EndDate);
 
             builder.Property(x => x.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);
+
+            // Audit & Soft Delete properties
+            builder.Property(x => x.SoftDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            builder.HasQueryFilter(x => !x.SoftDeleted);
+
+            builder.Property(x => x.RowVersion)
+                .IsRowVersion();
         }
     }
 }

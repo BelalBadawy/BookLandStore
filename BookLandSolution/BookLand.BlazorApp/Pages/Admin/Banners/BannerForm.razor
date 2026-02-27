@@ -1,0 +1,222 @@
+﻿@using BookLand.BlazorApp.Models.Banners
+@using Microsoft.AspNetCore.Components.Forms
+@inject ILoggingService Logger
+
+<EditForm Model="@Banner" OnValidSubmit="OnValidSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="row">
+        <!-- Left Column: Basic Info -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 pb-2 border-bottom">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>General Information
+                    </h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Banner Title <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="Banner.Title" class="form-control form-control-lg bg-light border-0" placeholder="e.g., Summer Sale 2026" />
+                        <ValidationMessage For="@(() => Banner.Title)" class="text-danger small" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Subtitle</label>
+                        <InputText @bind-Value="Banner.Subtitle" class="form-control bg-light border-0" placeholder="e.g., Up to 50% off on all bestsellers" />
+                        <ValidationMessage For="@(() => Banner.Subtitle)" class="text-danger small" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Target URL <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-link-45deg"></i></span>
+                            <InputText @bind-Value="Banner.Url" class="form-control bg-light border-0" placeholder="e.g., /shop/summer-sale" />
+                        </div>
+                        <ValidationMessage For="@(() => Banner.Url)" class="text-danger small" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description (Optional)</label>
+                        <InputTextArea @bind-Value="Banner.Description" class="form-control bg-light border-0" rows="3" placeholder="Tell more about this banner..." />
+                        <ValidationMessage For="@(() => Banner.Description)" class="text-danger small" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 pb-2 border-bottom">
+                        <i class="bi bi-gear-fill me-2 text-primary"></i>Display Settings
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Position <span class="text-danger">*</span></label>
+                            <InputSelect @bind-Value="Banner.Position" class="form-select bg-light border-0">
+                                <option value="">-- Select Position --</option>
+                                <option value="HomeTop">Home Top</option>
+                                <option value="HomeMiddle">Home Middle</option>
+                                <option value="HomeBottom">Home Bottom</option>
+                                <option value="CategoryTop">Category Top</option>
+                                <option value="Sidebar">Sidebar</option>
+                            </InputSelect>
+                            <ValidationMessage For="@(() => Banner.Position)" class="text-danger small" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Page Target <span class="text-danger">*</span></label>
+                            <InputSelect @bind-Value="Banner.PageTarget" class="form-select bg-light border-0">
+                                <option value="">-- Select Target --</option>
+                                <option value="HomePage">Home Page</option>
+                                <option value="AllCategories">All Categories</option>
+                                <option value="SpecificCategory">Specific Category</option>
+                                <option value="ProductDetail">Product Detail</option>
+                            </InputSelect>
+                            <ValidationMessage For="@(() => Banner.PageTarget)" class="text-danger small" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Display Order</label>
+                            <InputNumber @bind-Value="Banner.DisplayOrder" class="form-control bg-light border-0" />
+                            <small class="text-muted">Higher values show later.</small>
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-center mt-3">
+                            <div class="form-check form-switch custom-switch-lg">
+                                <InputCheckbox @bind-Value="Banner.IsActive" class="form-check-input" id="isActiveSwitch" />
+                                <label class="form-check-label fw-bold ms-2" for="isActiveSwitch">Is Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 pb-2 border-bottom">
+                        <i class="bi bi-calendar-range me-2 text-primary"></i>Scheduling (Optional)
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Start Date</label>
+                            <InputDate @bind-Value="Banner.StartDate" class="form-control bg-light border-0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">End Date</label>
+                            <InputDate @bind-Value="Banner.EndDate" class="form-control bg-light border-0" />
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">Leaving these blank means the banner is always visible when active.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Image Upload & Preview -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                <div class="card-body p-4 text-center">
+                    <h5 class="card-title mb-4 pb-2 border-bottom text-start">
+                        <i class="bi bi-image me-2 text-primary"></i>Banner Image
+                    </h5>
+
+                    <div class="image-upload-area border-dashed rounded-3 p-3 mb-3 bg-light position-relative" style="min-height: 200px; border: 2px dashed #ccc;">
+                        @if (!string.IsNullOrEmpty(PreviewUrl))
+                        {
+                                    <img src="@PreviewUrl" class="img-fluid rounded shadow-sm mb-2" style="max-height: 250px;" alt="Preview" />
+                                    <div class="mt-2 small text-success"><i class="bi bi-check-circle-fill"></i> Image selected</div>
+                        }
+                        else if (!string.IsNullOrEmpty(Banner.ImagePath))
+                        {
+                                    <img src="@GetExistingImageUrl()" class="img-fluid rounded shadow-sm mb-2" style="max-height: 250px;" alt="Current Image" />
+                                    <div class="mt-2 small text-muted">Current image</div>
+                        }
+                        else
+                        {
+                                    <div class="py-5">
+                                        <i class="bi bi-cloud-arrow-up display-4 text-muted"></i>
+                                        <p class="mb-0 text-muted mt-2">No image selected</p>
+                                    </div>
+                        }
+
+                        <InputFile OnChange="HandleFileChange" class="stretched-link opacity-0" style="cursor: pointer;" accept=".jpg,.jpeg,.png,.webp" />
+                    </div>
+
+                    <div class="text-start small text-muted mb-4">
+                        <ul class="ps-3 mb-0">
+                            <li>Max size: 2MB</li>
+                            <li>Formats: JPG, PNG, WebP</li>
+                            <li>Recommended: 1920x600 for wide banners</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm" disabled="@IsSubmitting">
+                            @if (IsSubmitting)
+                            {
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        <span>Saving...</span>
+                            }
+                            else
+                            {
+                                        <i class="bi bi-save me-2"></i> @SubmitButtonText
+                            }
+                        </button>
+                        <button type="button" class="btn btn-light shadow-sm" @onclick="OnCancel" disabled="@IsSubmitting">
+                            <i class="bi bi-x-circle me-1"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+<style>
+    .border-dashed { border: 2px dashed #dee2e6 !important; transition: all 0.3s ease; }
+    .image-upload-area:hover { border-color: #007bff !important; background-color: #f0f7ff !important; }
+    .custom-switch-lg .form-check-input { width: 3rem; height: 1.5rem; }
+    .form-control:focus, .form-select:focus { box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.1); background-color: #fff !important; }
+</style>
+
+@code {
+    [Parameter] public BannerResponse Banner { get; set; } = new();
+    [Parameter] public string SubmitButtonText { get; set; } = "Save Changes";
+    [Parameter] public bool IsSubmitting { get; set; }
+    [Parameter] public EventCallback OnValidSubmit { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<IBrowserFile?> OnFileSelected { get; set; }
+
+    [Inject] public IApiClient ApiClient { get; set; } = default!;
+
+    private string? PreviewUrl;
+
+    private async Task HandleFileChange(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file != null)
+        {
+            try
+            {
+                var format = file.ContentType;
+                var resizedImage = await file.RequestImageFileAsync(format, 800, 400);
+                var buffer = new byte[resizedImage.Size];
+                await resizedImage.OpenReadStream().ReadAsync(buffer);
+                PreviewUrl = $"data:{format};base64,{Convert.ToBase64String(buffer)}";
+
+                await OnFileSelected.InvokeAsync(file);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error previewing image");
+            }
+        }
+    }
+
+    private string GetExistingImageUrl()
+    {
+        if (string.IsNullOrEmpty(Banner.ImagePath)) return "";
+        var baseUrl = ApiClient.BaseUrl.TrimEnd('/');
+        return $"{baseUrl}/{Banner.ImagePath.TrimStart('/')}";
+    }
+}

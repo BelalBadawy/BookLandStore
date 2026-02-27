@@ -1,4 +1,4 @@
-using BookLand.BlazorApp.Services;
+﻿using BookLand.BlazorApp.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
@@ -47,9 +47,9 @@ namespace BookLand.BlazorApp.Providers
         /// It's also called when the application starts and when NotifyAuthenticationStateChanged is invoked.
         /// 
         /// Decision Flow:
-        /// 1. No token → Anonymous user
-        /// 2. Token expired → Anonymous user (could optionally attempt refresh here)
-        /// 3. Valid token → Build ClaimsPrincipal from stored claims and roles
+        /// 1. No token â†’ Anonymous user
+        /// 2. Token expired â†’ Anonymous user (could optionally attempt refresh here)
+        /// 3. Valid token â†’ Build ClaimsPrincipal from stored claims and roles
         /// </remarks>
         /// <inheritdoc/>
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()

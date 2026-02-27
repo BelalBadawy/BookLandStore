@@ -1,7 +1,4 @@
-
-using BookLand.Application.Features.Categories.Queries;
-
-namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
+namespace BookLand.Application.Features.Categories.Queries.GetCategoryByIdAdmin
 {
 
     public record CategoryAdminDto(
@@ -25,6 +22,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
 
         public async ValueTask<IResponseWrapper<CategoryAdminDto>> Handle(GetCategoryByIdAdminQuery request, CancellationToken ct)
         {
+            // Admin details intentionally honor global soft-delete filters.
             var categoryDto = await _applicationDbContext.Categories
                                  .AsNoTracking()
                                  .Where(x => x.Id == request.Id)
@@ -42,7 +40,7 @@ namespace BookLand.Application.Features.Categories.Queries.GetCategoryById
 
             if (categoryDto == null)
             {
-                return ResponseWrapper<CategoryAdminDto>.Fail("Category not found.");
+                return ResponseWrapper<CategoryAdminDto>.Fail("Category not found or has been deleted.");
             }
 
             return ResponseWrapper<CategoryAdminDto>.Success(categoryDto);

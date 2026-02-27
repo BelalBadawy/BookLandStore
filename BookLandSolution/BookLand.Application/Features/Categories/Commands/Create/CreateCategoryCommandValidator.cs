@@ -20,6 +20,11 @@ namespace BookLand.Application.Features.Categories.Commands.Create
             RuleFor(x => x.SortOrder)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("SortOrder must be greater than or equal to 0.");
+
+            RuleFor(x => x.ParentId)
+                .GreaterThan(0)
+                .When(x => x.ParentId.HasValue)
+                .WithMessage("Parent category id must be greater than 0.");
         }
     }
 }

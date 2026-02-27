@@ -1,4 +1,4 @@
-namespace BookLand.BlazorApp.Models.Pagination
+﻿namespace BookLand.BlazorApp.Models.Pagination
 {
     public class PagedResult<T>
     {

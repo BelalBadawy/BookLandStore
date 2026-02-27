@@ -1,18 +1,17 @@
 using BookLand.Application.Features.Categories.Events;
 using BookLand.Application.Interfaces.Common;
-using Mediator;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace BookLand.Application.Features.Categories.Commands.Delete
 {
     public record DeleteCategoryCommand(int Id) : IRequest<IResponseWrapper>, IValidateMe;
 
-    public class DeleteCategoryCommandHandler(IApplicationDbContext applicationDbContext, ICacheService cacheService, IServiceScopeFactory serviceScopeFactory)
+    public class DeleteCategoryCommandHandler(
+        IApplicationDbContext applicationDbContext,
+        ICacheService cacheService)
        : IRequestHandler<DeleteCategoryCommand, IResponseWrapper>
     {
         private readonly IApplicationDbContext _applicationDbContext = applicationDbContext;
         private readonly ICacheService _cacheService = cacheService;
-        private readonly IServiceScopeFactory _serviceScopeFactory = serviceScopeFactory;
 
         public async ValueTask<IResponseWrapper> Handle(DeleteCategoryCommand request, CancellationToken ct)
         {
@@ -34,28 +33,13 @@ namespace BookLand.Application.Features.Categories.Commands.Delete
             }
 
             _applicationDbContext.Categories.Remove(category);
+            _applicationDbContext.AddOutboxMessage(new CategoryDeletedEvent(request.Id));
             await _applicationDbContext.SaveChangesAsync(ct);
 
             foreach (var key in CategoryCacheKeys.All)
             {
                 _cacheService.Remove(key);
             }
-
-            // Fire-and-forget for the notification publishing
-            // _ = Task.Run(() => _mediator.Publish(new CategoryDeletedEvent(request.Id)));
-
-            // Fire-and-forget with proper scope
-            var categoryId = request.Id;
-            var serviceScopeFactory = _serviceScopeFactory; // Inject via constructor
-
-            _ = Task.Run(async () =>
-            {
-                await using (var scope = serviceScopeFactory.CreateAsyncScope())
-                {
-                    var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-                    await mediator.Publish(new CategoryDeletedEvent(categoryId));
-                }
-            }, ct);
 
             return ResponseWrapper.Success("Category deleted successfully.");
         }

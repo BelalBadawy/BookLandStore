@@ -1,67 +1,59 @@
-namespace BookLand.BlazorApp.Constants;
+﻿namespace BookLand.BlazorApp.Constants;
 
 /// <summary>
 /// Application permission constants for authorization.
+/// Matches the backend structure for consistency.
 /// </summary>
 public static class AppPermissions
 {
-    /// <summary>
-    /// Permission claim type.
-    /// </summary>
     public const string ClaimType = "permission";
 
-    /// <summary>
-    /// Category-related permissions.
-    /// </summary>
-    public static class Categories
+    public static class Identity
     {
-        public const string Read = "Permission.Product.Categories.Read";
-        public const string Create = "Permission.Product.Categories.Create";
-        public const string Update = "Permission.Product.Categories.Update";
-        public const string Delete = "Permission.Product.Categories.Delete";
+        public static class Users
+        {
+            public const string Read = "Permission.Identity.Users.Read";
+            public const string Create = "Permission.Identity.Users.Create";
+            public const string Update = "Permission.Identity.Users.Update";
+            public const string Delete = "Permission.Identity.Users.Delete";
+        }
+
+        public static class Roles
+        {
+            public const string Read = "Permission.Identity.Roles.Read";
+            public const string Create = "Permission.Identity.Roles.Create";
+            public const string Update = "Permission.Identity.Roles.Update";
+            public const string Delete = "Permission.Identity.Roles.Delete";
+        }
     }
 
-    /// <summary>
-    /// Banner-related permissions.
-    /// </summary>
-    public static class Banners
+    public static class Product
     {
-        public const string Read = "Permission.Product.Banners.Read";
-        public const string Create = "Permission.Product.Banners.Create";
-        public const string Update = "Permission.Product.Banners.Update";
-        public const string Delete = "Permission.Product.Banners.Delete";
+        public static class Categories
+        {
+            public const string Read = "Permission.Product.Categories.Read";
+            public const string Create = "Permission.Product.Categories.Create";
+            public const string Update = "Permission.Product.Categories.Update";
+            public const string Delete = "Permission.Product.Categories.Delete";
+        }
     }
 
-    /// <summary>
-    /// Menu-related permissions.
-    /// </summary>
-    public static class Menus
+    public static class Website
     {
-        public const string Read = "Permission.Product.Menus.Read";
-        public const string Create = "Permission.Product.Menus.Create";
-        public const string Update = "Permission.Product.Menus.Update";
-        public const string Delete = "Permission.Product.Menus.Delete";
-    }
+        public static class Banners
+        {
+            public const string Read = "Permission.Website.Banners.Read";
+            public const string Create = "Permission.Website.Banners.Create";
+            public const string Update = "Permission.Website.Banners.Update";
+            public const string Delete = "Permission.Website.Banners.Delete";
+        }
 
-    /// <summary>
-    /// User-related permissions.
-    /// </summary>
-    public static class Users
-    {
-        public const string Read = "Permission.Users.Read";
-        public const string Create = "Permission.Users.Create";
-        public const string Update = "Permission.Users.Update";
-        public const string Delete = "Permission.Users.Delete";
-    }
-
-    /// <summary>
-    /// Role-related permissions.
-    /// </summary>
-    public static class Roles
-    {
-        public const string Read = "Permission.Roles.Read";
-        public const string Create = "Permission.Roles.Create";
-        public const string Update = "Permission.Roles.Update";
-        public const string Delete = "Permission.Roles.Delete";
+        public static class Menus
+        {
+            public const string Read = "Permission.Website.Menus.Read";
+            public const string Create = "Permission.Website.Menus.Create";
+            public const string Update = "Permission.Website.Menus.Update";
+            public const string Delete = "Permission.Website.Menus.Delete";
+        }
     }
 }

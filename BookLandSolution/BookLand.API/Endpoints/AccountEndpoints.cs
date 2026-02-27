@@ -1,6 +1,8 @@
 ﻿using BookLand.Application.Features.Token.Queries;
 using BookLand.Application.Features.Users.Commands;
 
+using BookLand.API.Extensions;
+
 namespace BookLand.API.Endpoints;
 
 public static class AccountEndpoints
@@ -15,7 +17,7 @@ public static class AccountEndpoints
         group.MapPost("login", async (TokenRequest tokenRequest, ISender sender) =>
         {
             var response = await sender.Send(new GetTokenQuery { TokenRequest = tokenRequest });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         })
         .Produces<IResponseWrapper<TokenResponse>>(StatusCodes.Status200OK)
         .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -23,7 +25,7 @@ public static class AccountEndpoints
         group.MapPost("refresh-token", async (RefreshTokenRequest refreshTokenRequest, ISender sender) =>
         {
             var response = await sender.Send(new GetRefreshTokenQuery { RefreshTokenRequest = refreshTokenRequest });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         })
         .Produces<IResponseWrapper<TokenResponse>>(StatusCodes.Status200OK)
         .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -31,7 +33,7 @@ public static class AccountEndpoints
         group.MapPost("forgot-password", async (string email, ISender sender) =>
         {
             var response = await sender.Send(new ForgotPasswordCommand { Email = email });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         })
         .Produces<IResponseWrapper>(StatusCodes.Status200OK)
         .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);
@@ -39,7 +41,7 @@ public static class AccountEndpoints
         group.MapPost("reset-password", async (ResetPasswordRequest request, ISender sender) =>
         {
             var response = await sender.Send(new ResetPasswordCommand { ResetPasswordRequest = request });
-            return response.IsSuccessful ? Results.Ok(response) : Results.BadRequest(response);
+            return response.ToApiResult();
         })
         .Produces<IResponseWrapper>(StatusCodes.Status200OK)
         .Produces<IResponseWrapper>(StatusCodes.Status400BadRequest);

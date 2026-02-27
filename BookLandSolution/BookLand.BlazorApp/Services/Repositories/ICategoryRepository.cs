@@ -1,8 +1,8 @@
-using BookLand.BlazorApp.Models;
+﻿using BookLand.BlazorApp.Models;
 using BookLand.BlazorApp.Models.Categories;
 using BookLand.BlazorApp.Models.Pagination;
 
-namespace BlazorApp.Services.Repositories
+namespace BookLand.BlazorApp.Services.Repositories
 {
     public interface ICategoryRepository
     {
@@ -11,9 +11,9 @@ namespace BlazorApp.Services.Repositories
         Task<ApiResponse<CategoryByIdDto>> GetByIdAsync(int id);
         Task<ApiResponse<CategoryByIdAdminDto>> GetByIdAdminAsync(int id);
         Task<ApiResponse<List<CategoryLookupModel>>> GetForListAsync();
-        Task<ApiResponse<object>> CreateAsync(CategoryDto model);
-        Task<ApiResponse<object>> UpdateAsync(UpdateCategoryDto model);
-        Task<ApiResponse<object>> DeleteAsync(int id);
+        Task<ApiResponse<int>> CreateAsync(CategoryDto model);
+        Task<ApiResponse> UpdateAsync(UpdateCategoryDto model);
+        Task<ApiResponse> DeleteAsync(int id);
 
         // New: server-side paged query for categories
         Task<ApiResponse<PagedResult<CategoryPagedResponseDto>>> GetCategoriesPagedAsync(PagedFilterRequest request);

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace BookLand.Application.Features.Categories.Events
 {
     public class CategoryUpdatedEvent : INotification
@@ -8,11 +10,14 @@ namespace BookLand.Application.Features.Categories.Events
         }
         public int CategoryId { get; }
     }
-    public class CategoryUpdatedEventHandler : INotificationHandler<CategoryUpdatedEvent>
+    public class CategoryUpdatedEventHandler(ILogger<CategoryUpdatedEventHandler> logger) : INotificationHandler<CategoryUpdatedEvent>
     {
+        private readonly ILogger<CategoryUpdatedEventHandler> _logger = logger;
+
         public async ValueTask Handle(CategoryUpdatedEvent notification, CancellationToken cancellationToken)
         {
-            Console.WriteLine("CategoryUpdatedEvent: " + notification.CategoryId);
+            _logger.LogInformation("CategoryUpdatedEvent received for CategoryId {CategoryId}", notification.CategoryId);
+            await Task.CompletedTask;
         }
     }
 }

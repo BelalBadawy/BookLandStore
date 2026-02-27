@@ -1,14 +1,12 @@
-@page "/admin/categories/create"
+﻿@page "/admin/categories/create"
 @layout AdminLayout
-@using BlazorApp.Models.Categories
-@using BlazorApp.Services
-@using global::BlazorApp.Services
-@using global::BlazorApp.Services.Repositories
+@using Microsoft.AspNetCore.Components.Authorization
 @inject ICategoryRepository CategoryRepository
 @inject NavigationManager Navigation
 @inject AssetLoaderService AssetLoader
 @inject ILoggingService Logger
 @inject IJSRuntime JSRuntime
+@inject AuthenticationStateProvider AuthStateProvider
 
 <section class="content-inner shop-account">
     <div class="row justify-content-center">
@@ -36,7 +34,7 @@
 
                         <div class="mb-4">
                             <label class="label-title">Slug  <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly-slug (optional)" />
+                            <InputText class="form-control" @bind-Value="category.Slug" placeholder="URL-friendly slug" />
                             <ValidationMessage For="@(() => category.Slug)" />
                         </div>
 
@@ -107,12 +105,25 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (!user.HasClaim(c => c.Type == AppPermissions.ClaimType && c.Value == AppPermissions.Product.Categories.Create))
+        {
+            await AssetLoader.ShowErrorAsync("Access Denied: You do not have permission to create categories.");
+            Navigation.NavigateTo("/admin/categories");
+            return;
+        }
+
         await LoadParentCategoriesAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("initializeBootstrapTooltips");
+        }
     }
 
     private async Task LoadParentCategoriesAsync()

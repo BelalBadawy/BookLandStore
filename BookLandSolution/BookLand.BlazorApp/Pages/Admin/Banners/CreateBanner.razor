@@ -1,0 +1,87 @@
+﻿@page "/admin/banners/create"
+@attribute [Authorize(Roles = "Admin")]
+@using BookLand.BlazorApp.Models.Banners
+@using BookLand.BlazorApp.Services.Repositories
+@using BookLand.BlazorApp.Constants
+@inject IBannerRepository BannerRepository
+@inject NavigationManager Navigation
+@inject ILoggingService Logger
+
+<PageTitle>Create Banner - BookLand Admin</PageTitle>
+
+<div class="col-xl-12 col-lg-12">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/admin/banners">Banners</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Create New</li>
+            </ol>
+        </nav>
+        <h2 class="text-primary fw-bold">Add New Banner</h2>
+        <p class="text-muted">Fill in the details below to create a new promotional banner for the website.</p>
+    </div>
+
+    <BannerForm Banner="@banner" 
+                SubmitButtonText="Create Banner" 
+                IsSubmitting="@isSubmitting" 
+                OnValidSubmit="HandleSubmit" 
+                OnCancel="HandleCancel" 
+                OnFileSelected="HandleFileSelected" />
+</div>
+
+@code {
+    private BannerResponse banner = new() 
+    { 
+        IsActive = true, 
+        DisplayOrder = 0,
+        Position = "HomeTop",
+        PageTarget = "HomePage"
+    };
+    private IBrowserFile? selectedFile;
+    private bool isSubmitting;
+
+    [Inject] public AssetLoaderService AssetLoader { get; set; } = default!;
+
+    private void HandleFileSelected(IBrowserFile? file)
+    {
+        selectedFile = file;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (selectedFile == null)
+        {
+            await AssetLoader.ShowErrorAsync("Please select a banner image.");
+            return;
+        }
+
+        isSubmitting = true;
+        try
+        {
+            var response = await BannerRepository.CreateAsync(banner, selectedFile);
+            if (response.IsSuccessful)
+            {
+                await AssetLoader.ShowSuccessAsync("Banner created successfully!");
+                Navigation.NavigateTo("/admin/banners");
+            }
+            else
+            {
+                await AssetLoader.ShowErrorAsync(response.Message ?? "Failed to create banner.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating banner");
+            await AssetLoader.ShowErrorAsync("An unexpected error occurred.");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void HandleCancel()
+    {
+        Navigation.NavigateTo("/admin/banners");
+    }
+}

@@ -14,5 +14,8 @@ namespace BookLand.Application.Interfaces.Common
         DbSet<Banner> Banners { get; }
         DbSet<AuditTrail> AuditTrails { get; }
         DbSet<LogUserActivity> LogUserActivities { get; }
+        DbSet<OutboxMessage> OutboxMessages { get; }
+
+        void AddOutboxMessage<TNotification>(TNotification notification) where TNotification : class;
     }
 }

@@ -7,6 +7,7 @@ using BookLand.Infrastructure.Persistence.DbInitializers;
 using BookLand.Infrastructure.Services;
 using BookLand.Infrastructure.Services.Common;
 using BookLand.Infrastructure.Services.Logging;
+using BookLand.Infrastructure.Services.Outbox;
 using EShop.Infrastructure.Common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,7 +41,8 @@ namespace BookLand.Infrastructure
                 .AddScoped<IDateTimeService, DateTimeService>()
                 .AddScoped<ISessionWrapper, InMemorySessionWrapper>()
                 .AddScoped<ICacheService, DistributedCacheService>()
-                .AddUserActivityLogging();
+                .AddUserActivityLogging()
+                .AddOutboxProcessing();
         }
 
         /// <summary>
@@ -50,6 +52,12 @@ namespace BookLand.Infrastructure
         {
             services.AddSingleton<ILogUserActivityQueue, LogUserActivityQueue>();
             services.AddHostedService<LogUserActivityBackgroundService>();
+            return services;
+        }
+
+        private static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
+        {
+            services.AddHostedService<OutboxPublisherBackgroundService>();
             return services;
         }
 
